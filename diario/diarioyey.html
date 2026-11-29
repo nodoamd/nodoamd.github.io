@@ -1,0 +1,212 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nodo Diario</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/dexie@4.0.8/dist/dexie.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0c0d0f;--s:#15171b;--l:#2a2d35;--t:#ececf0;--m:#8a8e99;--a:#c6ff3d;--bar:#ffb347;--note:#6cb6ff;--idea:#d58cff;--task:#c6ff3d;--ref:#ff7a90;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,sans-serif}
+body{max-width:960px;margin:0 auto;padding:0 14px 90px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--s);border:1px solid var(--l);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}button:hover{border-color:var(--a)}button.p,button.on{background:var(--a);color:#000;border-color:var(--a);font-weight:600}
+:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+nav{display:flex;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--l);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;flex-wrap:wrap}
+nav b{font:700 18px ui-monospace,monospace;color:var(--a);margin-right:auto}
+h2{font-size:22px;margin:16px 0 8px;text-transform:capitalize}h3{font:600 12px ui-monospace,monospace;color:var(--m);text-transform:uppercase;margin:18px 0 4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.sp{margin-left:auto}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--l);border:1px solid var(--l)}
+.g>div{background:var(--bg);min-height:62px;padding:4px;cursor:pointer;font-size:13px}.g .h{min-height:0;color:var(--m);font:11px ui-monospace,monospace;text-align:center;cursor:default}
+.g .td{outline:2px solid var(--a);outline-offset:-2px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:1px}
+.r{display:flex;gap:10px;padding:9px 4px;border-bottom:1px solid var(--l);cursor:pointer;align-items:baseline}.r:hover{background:var(--s)}
+.k{font:600 11px ui-monospace,monospace;text-transform:uppercase;min-width:42px}.m{color:var(--m);font-size:13px}
+.chip{display:inline-block;border:1px solid var(--l);border-radius:20px;padding:2px 11px;margin:2px;cursor:pointer;background:var(--s);font-size:13px}.chip:hover{border-color:var(--a)}
+input[type=text],input:not([type]),textarea{width:100%}textarea{min-height:46vh;resize:vertical;font:15px/1.6 ui-monospace,monospace}
+.card{border:1px solid var(--l);border-radius:8px;padding:12px;margin:10px 0;background:var(--s)}
+.wl{color:var(--note);cursor:pointer}.wl.gh{border-bottom:1px dotted var(--m);color:var(--m)}.tg{color:var(--a);cursor:pointer}
+#pv{min-height:46vh;padding:8px 2px}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--t);color:#000;padding:9px 14px;border-radius:8px;z-index:20;display:none}
+#toast button{margin-left:10px;color:#000;background:#fff}dialog{background:var(--bg);color:var(--t);border:1px solid var(--a);border-radius:10px;width:min(560px,94vw)}dialog::backdrop{background:#000a}
+.warn{background:#3a2a10;border:1px solid var(--bar);padding:8px 12px;border-radius:6px;margin:10px 0}.err{background:#3a1018;border-color:var(--ref)}
+html,body{font-family:Inter,system-ui,-apple-system,sans-serif}h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;text-transform:none}nav b{font-family:Fraunces,Georgia,serif;letter-spacing:.02em}
+button{border-radius:20px;transition:.15s}.card{border-radius:14px;box-shadow:0 8px 24px #0006}.hero{border-color:var(--a);background:linear-gradient(135deg,#1b2210,var(--s))}.hero p,.card p{color:var(--m);max-width:62ch}.g{border-radius:12px;overflow:hidden}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ac{background:var(--s);border:1px solid var(--l);border-left:4px solid var(--c);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;transition:.15s}.ac:hover{transform:translateY(-2px);border-color:var(--c)}
+kbd{background:var(--s);border:1px solid var(--l);border-radius:4px;padding:0 6px;font:12px ui-monospace,monospace}.chip.on{background:var(--a);color:#000;border-color:var(--a)}.k{min-width:96px;font-family:inherit;text-transform:none;font-size:12px}
+</style></head><body>
+<nav><b>NODO·DIARIO</b><button data-a="go" data-v="home">Inicio</button><button data-a="go" data-v="cal">Calendario</button><button data-a="go" data-v="search">Explorar</button><button data-a="go" data-v="data">Datos</button><button data-a="go" data-v="help">❓ Ayuda</button><button class="p" data-a="cap">＋ Capturar</button></nav>
+<div id="app"></div><div id="toast"></div>
+<dialog id="cd"><textarea id="ct" style="min-height:130px" placeholder="Escribe lo que sea: algo por hacer, una idea, una peli que quieres ver…  (⌘/Ctrl+Enter guarda)"></textarea><div id="ck" class="row"></div><div id="cc"></div><div class="row"><input type="date" id="cdt" style="width:auto"><button class="sp" data-a="cx">Cerrar</button><button class="p" data-a="cs">Guardar</button></div></dialog>
+<dialog id="rd"><div id="rb"></div><div class="row"><button class="sp" data-a="rx">Cancelar</button><button class="p" data-a="ra">Aplicar</button></div></dialog>
+<script>
+const db=new Dexie('nodo-diario');db.version(1).stores({entries:'id,date,kind,slug,updatedAt,[date+kind],*tags,*links',meta:'key'});
+const K={note:'Nota',idea:'Idea',task:'Tarea',ref:'Guardado',bar:'Frase'},KI={note:'📝',idea:'💡',task:'✅',ref:'🔖',bar:'✍️'},KH={note:'Cualquier cosa que quieras recordar o pensar con calma.',idea:'Ocurrencias y proyectos que quizá hagas algún día.',task:'Algo por hacer. Tiene casilla para marcarlo como hecho.',ref:'Una película, disco, libro, restaurante o enlace que quieres guardar.',bar:'Letras, versos, citas o frases que te gustan o se te ocurren.'};
+const AR=[{t:'trabajo',n:'Trabajo',e:'💼',c:'#6cb6ff'},{t:'viajes',n:'Viajes',e:'✈️',c:'#ffb347'},{t:'familia',n:'Familia',e:'🏡',c:'#ff7a90'},{t:'musica',n:'Música',e:'🎵',c:'#d58cff'},{t:'cine',n:'Cine y series',e:'🎬',c:'#c6ff3d'},{t:'dinero',n:'Dinero',e:'💶',c:'#5eead4'},{t:'salud',n:'Salud y deporte',e:'🏃',c:'#fb923c'},{t:'aprender',n:'Aprender',e:'📚',c:'#93c5fd'}],AREAS=AR.map(a=>a.t);
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,today=()=>ymd(new Date());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&ymd(parse(s))===s;
+const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),slugify=t=>norm(t).trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+const ulid=()=>{const C='0123456789ABCDEFGHJKMNPQRSTVWXYZ';let t=Date.now(),s='';for(let i=0;i<10;i++){s=C[t%32]+s;t=Math.floor(t/32)}for(let i=0;i<16;i++)s+=C[Math.random()*32|0];return s};
+const WL=/\[\[([^\[\]\n]{1,80})\]\]/g,TG=/(?<![\w#\/&])#([\p{L}\p{N}_-]{1,40})/gu;
+const strip=t=>t.replace(/```[\s\S]*?```/g,m=>' '.repeat(m.length)).replace(/`[^`\n]*`/g,m=>' '.repeat(m.length));
+function derive(e){const x=strip((e.title||'')+'\n'+e.body),tags=new Set,links=new Set;
+for(const m of x.matchAll(TG))if(/\p{L}/u.test(m[1]))tags.add(norm(m[1]));
+for(const m of x.matchAll(WL)){const s=slugify(m[1]);if(s&&s!==e.slug)links.add(s)}e.tags=[...tags];e.links=[...links]}
+const S={v:'home',m:today().slice(0,7),d:today(),id:null,tag:'',pv:false,lk:(()=>{try{return localStorage.getItem('lk')||'note'}catch{return'note'}})()};let cur=null,dirty=false,tm;
+const ttl=r=>r.title||(r.body.split('\n')[0]||'(vacía)').slice(0,90);
+async function save(e,o={}){return db.transaction('rw',db.entries,db.meta,async()=>{
+ const old=await db.entries.get(e.id),now=Date.now();e.title=(e.title||'').trim().slice(0,120)||null;e.body=(e.body||'').slice(0,1e5);
+ if(!o.keep&&!e.title&&!e.body.trim()){if(old)await db.entries.delete(e.id);return null}
+ if(!valid(e.date))throw Error('Fecha inválida');if(e.kind==='task'&&!e.title)throw Error('La tarea necesita título');
+ let slug=null;if(e.title){const b=slugify(e.title)||'n-'+e.id.slice(-6);slug=b;let n=2;for(;;){const c=await db.entries.where('slug').equals(slug).first();if(!c||c.id===e.id)break;slug=b+'-'+n++}}
+ e.slug=slug;e.done=e.kind==='task'?!!e.done:null;e.doneAt=e.done?(e.doneAt||now):null;if(e.kind!=='ref')e.url=null;
+ e.createdAt=old?.createdAt||e.createdAt||now;e.updatedAt=now;derive(e);await db.entries.put(e);
+ if(old?.slug&&old.slug!==slug&&e.title)for(const o2 of await db.entries.where('links').equals(old.slug).toArray()){if(o2.id===e.id)continue;
+  o2.body=o2.body.replace(WL,(m,t)=>slugify(t)===old.slug?`[[${e.title}]]`:m);derive(o2);await db.entries.put(o2)}
+ return e});}
+const mk=(kind,date,title,body)=>({id:ulid(),kind,date,title,body,done:kind==='task'?false:null,url:null});
+function toast(msg,fn){const t=$('#toast');t.innerHTML=E(msg)+(fn?'<button id="un">Deshacer</button>':'');t.style.display='block';clearTimeout(t.t);t.t=setTimeout(()=>t.style.display='none',8000);if(fn)$('#un').onclick=async()=>{await fn();t.style.display='none';render()}}
+async function quick(txt,kind,date){const L=txt.split('\n'),f=(L[0]||'').trim();let title=null,body=txt;
+ if(kind==='task'||/^# /.test(f)){title=f.replace(/^# /,'');body=L.slice(1).join('\n').trim()}
+ const e=await save(mk(kind,date,title,body));if(e){navigator.storage?.persist?.();toast('Guardado',()=>db.entries.delete(e.id))}render()}
+// ---------- vistas
+async function home(){const all=await db.entries.toArray(),h=new Date().getHours(),g=h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches';
+ if(!all.length)return `<h2>${g} 👋</h2><div class="card hero"><b>Bienvenido a tu diario</b><p>Un solo sitio para apuntar lo que quieras (trabajo, viajes, familia, música, pelis…) y que todo quede conectado. Sin cuenta: tus datos se quedan en tu navegador.</p><button class="p" data-a="cap">＋ Escribir mi primera nota</button> <button data-a="demo">Ver un ejemplo ya relleno</button> <button data-a="go" data-v="help">Cómo funciona</button></div>`;
+ const pend=all.filter(x=>x.kind==='task'&&!x.done).sort((a,b)=>a.date.localeCompare(b.date)),rec=[...all].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,6);
+ return `<h2>${g}</h2><input id="qa" placeholder="Apunta algo y pulsa Enter…  ej: Llamar al dentista #salud">
+ <h3>Tus áreas</h3><div class="ag">${AR.map(a=>{const x=all.filter(y=>y.tags.includes(a.t)),t=x.filter(y=>y.kind==='task'&&!y.done).length;return `<div class="ac" style="--c:${a.c}" data-a="tag" data-t="${a.t}"><span style="font-size:26px">${a.e}</span><b>${a.n}</b><span class="m">${x.length} apuntes${t?' · '+t+' por hacer':''}</span></div>`}).join('')}</div>
+ <h3>Por hacer</h3>${pend.slice(0,8).map(rowH).join('')||'<p class="m">Nada pendiente. Crea una con ＋ Capturar → Tarea.</p>'}<h3>Lo último</h3>${rec.map(rowH).join('')}<p class="m">¿Dudas? <a class="wl" data-a="go" data-v="help">Cómo funciona</a></p>`}
+function help(){return `<h2>Cómo funciona</h2>
+<div class="card"><b>1 · Apunta rápido</b><p>Pulsa <kbd>⌘K</kbd> (o <kbd>Ctrl K</kbd>) o el botón ＋ Capturar. Escribe, elige tipo y área, y guarda con <kbd>⌘/Ctrl Enter</kbd>. Cinco segundos.</p></div>
+<div class="card"><b>2 · Tipos de apunte</b>${Object.keys(K).map(k=>`<p>${KI[k]} <b>${K[k]}</b>: ${KH[k]}</p>`).join('')}</div>
+<div class="card"><b>3 · Áreas de tu vida con #</b><p>Escribe <span class="tg">#viajes</span>, <span class="tg">#familia</span>, <span class="tg">#trabajo</span>… en cualquier texto y se archiva solo en esa área (verás las tarjetas en Inicio). Puedes inventar las tuyas: <span class="tg">#regalos</span>.</p></div>
+<div class="card"><b>4 · Conecta apuntes con [[ ]]</b><p>Tienes una nota llamada «Viaje a Lisboa». En otra, por ejemplo una cena familiar, escribe <span class="wl">[[Viaje a Lisboa]]</span>. Ya están unidas: en «Viaje a Lisboa» verás abajo quién la menciona. Así juntas vuelos, música del coche, cena con los abuelos y la peli que quieres ver antes de ir.</p><p>Si enlazas algo que aún no existe sale punteado: púlsalo y se crea. Al escribir <kbd>[[</kbd> o <kbd>#</kbd> te sugiere opciones.</p><p>Importante: para poder enlazar un apunte, ponle <b>título</b>.</p></div>
+<div class="card"><b>5 · Encuentra todo</b><p><b>Inicio</b>: áreas, pendientes y lo último. <b>Calendario</b>: cada día con puntos de color por tipo. <b>Explorar</b>: busca texto, filtra por área, tipo o fechas. Atajos: <kbd>/</kbd> buscar, <kbd>t</kbd> hoy.</p></div>
+<div class="card"><b>📥 Traer tus notas de Apple Notes</b><p>Ve a Datos → «Importar tus notas». Pega tus notas, copia las instrucciones, dáselas a una IA y pega aquí lo que te devuelva. La IA las clasifica en tipos y áreas y las conecta con [[enlaces]]. Revisa el resumen antes de aplicar.</p></div><div class="card"><b>6 · Tus datos son tuyos</b><p>Se guardan en este navegador (sin cuenta ni nube). En <b>Datos</b> descarga una copia al menos una vez por semana; también sirve para pasar tus notas a otro dispositivo o a una IA.</p></div>
+<button class="p" data-a="demo">Cargar ejemplo: viaje + familia + música + cine</button>`}
+async function cal(){const[y,m]=S.m.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),td=today();
+ const rows=await db.entries.where('date').between(S.m+'-01',S.m+'-31\uffff',true,true).toArray(),by={};
+ rows.forEach(r=>{const o=by[r.date]??={k:new Set,p:0};o.k.add(r.kind);if(r.kind==='task'&&!r.done)o.p++});
+ const ar=await Promise.all(AREAS.map(async a=>[a,await db.entries.where('tags').equals(a).count()])),lb=(await db.meta.get('lastBackupAt'))?.value||0;
+ const ed=await db.entries.where('updatedAt').above(lb).count(),old=Date.now()-lb>6048e5;
+ let c='';for(let i=0;i<off;i++)c+='<div style="opacity:.2"></div>';
+ for(let d=1;d<=n;d++){const ds=`${S.m}-${p(d)}`,o=by[ds];c+=`<div data-a="day" data-d="${ds}" class="${ds===td?'td':''}">${d}<br>${o?[...o.k].map(k=>`<i class="dot" style="background:var(--${k})"></i>`).join('')+(o.p?`<span class="m"> ☐${o.p}</span>`:''):''}</div>`}
+ return `${ed>0&&(old||ed>50)?`<div class="warn">${lb?'Hace más de 7 días o '+ed+' cambios sin copia.':'Aún no has hecho ninguna copia.'} <button data-a="go" data-v="data">Hacer backup</button></div>`:''}
+ <div class="row"><button data-a="mo" data-n="-1">◀</button><h2 style="margin:0">${new Date(y,m-1,1).toLocaleDateString('es',{month:'long',year:'numeric'})}</h2><button data-a="mo" data-n="1">▶</button><button class="sp" data-a="tod">Hoy</button></div>
+ <div class="g">${'LMXJVSD'.split('').map(x=>`<div class="h">${x}</div>`).join('')}${c}</div>
+ <h3>Áreas de tu vida</h3><div>${ar.map(([a,n])=>`<span class="chip" data-a="tag" data-t="${a}">#${a} · ${n}</span>`).join('')}</div>
+ <p class="m">${Object.entries(K).map(([k,v])=>`<i class="dot" style="background:var(--${k})"></i>${v} &nbsp;`).join('')} · ☐ = tareas por hacer</p>`}
+function rowH(r){return `<div class="r" data-a="ent" data-id="${r.id}">${r.kind==='task'?`<input type="checkbox" style="width:auto" data-i="chk" data-id="${r.id}" ${r.done?'checked':''}>`:''}<span class="k" style="color:var(--${r.kind})">${KI[r.kind]} ${K[r.kind]}</span><span style="flex:1;${r.done?'text-decoration:line-through;color:var(--m)':''}">${E(ttl(r))}</span><span class="m">${r.tags.map(t=>'#'+t).join(' ')}</span></div>`}
+async function day(){const rs=(await db.entries.where('date').equals(S.d).toArray()).sort((a,b)=>a.createdAt-b.createdAt),dd=parse(S.d);
+ return `<div class="row"><button data-a="dd" data-n="-1">◀</button><h2 style="margin:0">${dd.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><button data-a="dd" data-n="1">▶</button></div>
+ ${Object.keys(K).map(k=>{const x=rs.filter(r=>r.kind===k);return x.length?`<h3>${K[k]}</h3>${x.map(rowH).join('')}`:''}).join('')||'<p class="m">Día vacío.</p>'}
+ <div class="row"><select id="ik" style="width:auto">${Object.entries(K).map(([k,v])=>`<option value="${k}" ${k===S.lk?'selected':''}>${v}</option>`).join('')}</select><input id="ia" placeholder="Añadir y Enter…" autofocus style="flex:1"></div>`}
+async function entry(){const e=cur=await db.entries.get(S.id);if(!e)return'<p>No existe.</p>';dirty=false;
+ let body=`<textarea id="bo" ${S.pv?'hidden':''}>${E(e.body)}</textarea>`;if(S.pv){const sl=new Set((await db.entries.toArray()).map(x=>x.slug));body=`<div id="pv">${md(e.body,sl)}</div>`}
+ return `<div class="row"><select id="kd" style="width:auto">${Object.entries(K).map(([k,v])=>`<option value="${k}" ${k===e.kind?'selected':''}>${v}</option>`).join('')}</select><input type="date" id="dt" value="${e.date}" style="width:auto"><button data-a="pv">${S.pv?'Editar':'Preview'} ⌘E</button><span id="si" class="m">Guardado ✓</span><button class="sp" data-a="del">Borrar</button></div>
+ <input id="ti" placeholder="Título (necesario para poder enlazarla)" value="${E(e.title||'')}" style="font-size:20px;font-weight:600;margin-bottom:8px">${e.kind==='ref'?`<input id="ur" placeholder="https://…" value="${E(e.url||'')}" style="margin-bottom:8px">`:''}${body}<p class="m">Tip: #área para archivar · [[título de otra nota]] para conectar.</p><div id="ac"></div><div id="rel"></div>`}
+function md(t,sl){return E(t).replace(/^(#{1,3}) (.*)$/gm,(m,h,x)=>`<h${h.length+1}>${x}</h${h.length+1}>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>')
+ .replace(/\[\[([^\[\]\n]{1,80})\]\]/g,(m,x)=>{const s=slugify(x);return `<a class="wl ${sl.has(s)?'':'gh'}" data-a="wl" data-t="${x}">${x}</a>`}).replace(TG,(m,x)=>`<a class="tg" data-a="tag" data-t="${norm(x)}">#${x}</a>`).replace(/\n/g,'<br>')}
+async function relPanel(){const e=cur;if(!e||S.v!=='entry'||!$('#rel'))return;const orig={};for(const m of e.body.matchAll(WL))orig[slugify(m[1])]=m[1];
+ const back=e.slug?await db.entries.where('links').equals(e.slug).filter(x=>x.id!==e.id).toArray():[];
+ const out=(await Promise.all(e.links.map(async s=>({s,t:orig[s]||s,e:await db.entries.where('slug').equals(s).first()})))).sort((a,b)=>!!b.e-!!a.e);
+ const seen=new Set([e.id,...back.map(x=>x.id),...out.filter(x=>x.e).map(x=>x.e.id)]);
+ const sh=e.tags.length?(await db.entries.where('tags').anyOf(e.tags).distinct().toArray()).filter(x=>!seen.has(x.id)).map(x=>({x,n:x.tags.filter(t=>e.tags.includes(t)).length})).sort((a,b)=>b.n-a.n||b.x.updatedAt-a.x.updatedAt).slice(0,10):[];
+ const L=(h,a)=>a.length?`<h3>${h}</h3>${a.join('')}`:'';
+ $('#rel').innerHTML=L('Enlazada desde',back.map(rowH))+L('Enlaza a',out.map(o=>o.e?rowH(o.e):`<div class="r"><span class="wl gh" data-a="ghost" data-t="${E(o.t)}">${E(o.t)}</span><span class="m">no existe · clic para crear</span></div>`))+L('Mismos tags',sh.map(o=>rowH(o.x)))
+ ||'<p class="m">Sin relaciones. Usa #tag o [[nota]]</p>'}
+async function search(){const tags=await db.entries.orderBy('tags').uniqueKeys();
+ return `<h2>Explorar</h2><input id="sq" data-i="sf" placeholder="Buscar texto, o #tag" value="${E(S.tag?'#'+S.tag:'')}"><div class="row"><select id="sk" data-i="sf" style="width:auto"><option value="">Todos los tipos</option>${Object.entries(K).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input type="date" id="sa" data-i="sf" style="width:auto"><input type="date" id="sb" data-i="sf" style="width:auto"><label><input type="checkbox" id="sp" data-i="sf" style="width:auto"> Solo tareas pendientes</label></div><div id="sr"></div>`}
+async function sres(){const q=$('#sq').value.trim(),k=$('#sk').value,a=$('#sa').value,b=$('#sb').value,pe=$('#sp').checked,all=await db.entries.toArray();let tg='',tx=q;
+ if(q[0]==='#'){tg=norm(q.slice(1));tx=''}const tc={},gh={},sl=new Set(all.map(x=>x.slug));
+ all.forEach(x=>{x.tags.forEach(t=>tc[t]=(tc[t]||0)+1);for(const m of x.body.matchAll(WL)){const s=slugify(m[1]);if(s&&!sl.has(s))gh[s]=m[1]}});
+ const rs=all.filter(x=>(!tg||x.tags.includes(tg))&&(!k||x.kind===k)&&(!a||x.date>=a)&&(!b||x.date<=b)&&(!pe||(x.kind==='task'&&!x.done))&&(!tx||norm((x.title||'')+' '+x.body).includes(norm(tx)))).sort((x,y)=>y.date.localeCompare(x.date)||y.updatedAt-x.updatedAt);
+ $('#sr').innerHTML=`<h3>Tags</h3>${Object.entries(tc).sort((x,y)=>y[1]-x[1]).map(([t,n])=>`<span class="chip" data-a="tag" data-t="${t}">#${t} · ${n}</span>`).join('')||'<span class="m">Aún no hay tags</span>'}<h3>${rs.length} resultados</h3>${rs.slice(0,200).map(x=>rowH(x)+'').join('')||`<p class="m">Nada para «${E(q)}». <button data-a="ghost" data-t="${E(q)}">Crear nota «${E(q)}»</button></p>`}
+ ${Object.keys(gh).length?`<h3>Sin resolver</h3>${Object.values(gh).map(t=>`<span class="chip" data-a="ghost" data-t="${E(t)}">[[${E(t)}]]</span>`).join('')}`:''}`}
+async function data(){const lb=(await db.meta.get('lastBackupAt'))?.value,n=await db.entries.count(),es=await Promise.resolve(navigator.storage?.estimate?.()).catch(()=>0),pr=await Promise.resolve(navigator.storage?.persisted?.()).catch(()=>false);
+ return `<h2>Datos</h2><div class="card"><b>Backup</b><p class="m">${n} entradas · última copia: ${lb?new Date(lb).toLocaleString('es'):'nunca'} · almacenamiento ${pr?'persistente':'no garantizado'} (${es?(es.usage/1e6).toFixed(1):'?'} MB)</p><button class="p" data-a="bk">Descargar backup JSON</button></div>
+ <div class="card"><b>Restaurar (merge)</b><p class="m">Gana el updatedAt mayor. Verás un resumen antes de aplicar.</p><input type="file" accept=".json" data-i="rf"></div>
+ <div class="card"><b>📥 Importar tus notas (Apple Notes u otra app) con ayuda de una IA</b>
+<p class="m"><b>Paso 1.</b> Pega aquí tus notas en bruto (mejor en tandas de unas 30). Pulsa «Copiar» y pégalo en tu IA (ChatGPT, Claude…): te las devuelve ordenadas.</p>
+<textarea id="ip" style="min-height:120px" placeholder="Pega aquí tus notas de Apple Notes"></textarea><div class="row"><button class="p" data-a="ip">Copiar instrucciones + notas</button></div>
+<p class="m"><b>Paso 2.</b> Pega aquí la respuesta de la IA y pulsa Importar. Verás un resumen antes de guardar nada.</p>
+<textarea id="ir" style="min-height:120px" placeholder="Pega aquí la respuesta de la IA (líneas con {...})"></textarea><div class="row"><button class="p" data-a="ii">Importar</button></div>
+<p class="m">¿Ya tienes archivos .txt o .md? Cada uno será una nota: <input type="file" multiple accept=".txt,.md" data-i="tf"></p></div>
+<div class="card"><b>Exportar para LLM</b><div class="row"><select id="xs" data-i="xf"><option value="all">Todo</option><option value="today">Hoy</option><option value="range">Rango de fechas</option><option value="tag">Un tag</option></select><input id="xt" data-i="xf" placeholder="tag" style="width:110px"><input type="date" id="xa" data-i="xf" style="width:auto"><input type="date" id="xb" data-i="xf" style="width:auto"></div>
+ <div class="row"><select id="xo" data-i="xf"><option>md</option><option>txt</option><option>json</option><option>jsonl</option></select><label><input type="checkbox" id="xd" data-i="xf" checked style="width:auto"> incluir tareas hechas</label></div><p id="xi" class="m"></p><button class="p" data-a="xd">Descargar</button> <button data-a="xc">Copiar</button></div>`}
+async function xrows(){const s=$('#xs').value,t=norm($('#xt').value.replace('#','')),a=$('#xa').value,b=$('#xb').value;let r=await db.entries.toArray();
+ r=r.filter(x=>(s!=='today'||x.date===today())&&(s!=='range'||((!a||x.date>=a)&&(!b||x.date<=b)))&&(s!=='tag'||x.tags.includes(t))&&($('#xd').checked||!x.done));return r.sort((x,y)=>x.date.localeCompare(y.date)||x.createdAt-y.createdAt)}
+function fmt(rows,f,sc){const iso=t=>new Date(t).toISOString(),B=r=>({date:r.date,kind:r.kind,title:r.title,tags:r.tags,links:r.links,done:r.done,url:r.url,body:r.body,createdAt:iso(r.createdAt)}),tg=r=>r.tags.map(t=>'#'+t).join(' ');
+ if(f==='json')return JSON.stringify({meta:{exportedAt:iso(Date.now()),scope:sc,count:rows.length},entries:rows.map(B)},null,1);
+ if(f==='jsonl')return rows.map(r=>JSON.stringify(B(r))).join('\n');
+ if(f==='txt')return rows.map(r=>`[${r.date}] ${r.kind.toUpperCase()} | ${r.title||''} | ${tg(r)}\n${r.body.replace(/[*_`>]|^#+\s/gm,'')}`).join('\n\n');
+ let d='';return rows.map(r=>(r.date!==d?(d=r.date,`## ${d}\n\n`):'')+`### [${r.kind}] ${r.title||''}\ntags: ${tg(r)}\n\n${r.body}`).join('\n\n')}
+async function xinfo(){if(!$('#xi'))return;const r=await xrows(),t=fmt(r,$('#xo').value,$('#xs').value);$('#xi').textContent=`${r.length} entradas · ~${Math.ceil(t.length/4)} tokens`;$('#xi').dataset.n=r.length}
+async function dl(name,txt){const d=await window.claude?.use?.('downloads');if(!d){await navigator.clipboard?.writeText(txt).catch(()=>0);return toast('Descarga no disponible: copiado al portapapeles')}
+ try{await d.save({filename:name,data:new Blob([txt],{type:'text/plain'})})}catch(e){if(e.code!=='declined')toast('No se pudo descargar: '+(e.message||e.code))}}
+// ---------- backup / restore
+async function merge(inc,apply){const ex=await db.entries.toArray(),by=new Map(ex.map(x=>[x.id,x])),sl=new Map(ex.filter(x=>x.slug).map(x=>[x.slug,x.id])),R={n:0,u:0,s:0,bad:[],ren:0},put=[];
+ for(const r of inc){const e={...r};if(typeof e.id!=='string'||!K[e.kind]||!valid(e.date)||typeof e.body!=='string'||(e.kind==='task'&&!(e.title||'').trim())){R.bad.push(e.id||'?');continue}
+  const o=by.get(e.id);if(o&&o.updatedAt>=e.updatedAt){R.s++;continue}e.title=e.title||null;e.createdAt=e.createdAt||Date.now();e.updatedAt=e.updatedAt||Date.now();e.done=e.kind==='task'?!!e.done:null;e.doneAt=e.done?e.doneAt||Date.now():null;if(e.kind!=='ref')e.url=null;
+  if(e.title){let b=slugify(e.title)||'n-'+e.id.slice(-6),s=b,n=2;while(sl.has(s)&&sl.get(s)!==e.id){s=b+'-'+n++}if(s!==b)R.ren++;e.slug=s;sl.set(s,e.id)}else e.slug=null;
+  derive(e);o?R.u++:R.n++;by.set(e.id,e);put.push(e)}
+ if(apply)await db.transaction('rw',db.entries,()=>db.entries.bulkPut(put));return R}
+let pend=null;
+const PROMPT=()=>`Eres mi organizador de notas. Te paso notas en bruto. Devuélveme SOLO líneas JSON (una por apunte), sin explicaciones ni bloques de código. Campos:
+- kind: note (nota) | idea | task (algo por hacer) | ref (película, disco, libro, lugar, enlace) | bar (letras, versos, citas)
+- date: YYYY-MM-DD (si no la sabes, usa ${today()})
+- title: corto, único y siempre presente
+- body: texto limpio. Al final añade áreas con #: #trabajo #viajes #familia #musica #cine #dinero #salud #aprender (o inventa otras). Conecta apuntes relacionados con [[título exacto de otro apunte]].
+- url: solo en ref, si hay
+Reglas: no inventes datos; divide notas largas en apuntes pequeños por tema; cada ítem de una lista de tareas es una task; usa solo títulos que existan en tu respuesta dentro de [[ ]].
+Ejemplo: {"kind":"task","date":"${today()}","title":"Reservar vuelos a Lisboa","body":"Mirar precios para [[Viaje a Lisboa]] #viajes"}
+
+MIS NOTAS:
+`;
+async function showImport(list){const R=await merge(list,false);pend=list;$('#rb').innerHTML=`<h3>Resumen</h3>Apuntes nuevos: ${R.n}<br>Inválidos (descartados): ${R.bad.length}<br>Slugs renombrados por título repetido: ${R.ren}`;$('#rd').showModal()}
+async function importLLM(t){const now=Date.now();let L=null;try{const j=JSON.parse(t.replace(/```(json|jsonl)?/g,'').trim());if(Array.isArray(j))L=j}catch{}
+ if(!L){L=[];for(const l of t.replace(/```(json|jsonl)?/g,'').split('\n')){const x=l.trim();if(x[0]==='{')try{L.push(JSON.parse(x))}catch{}}}
+ const out=L.filter(o=>o&&typeof o==='object').map(o=>({id:ulid(),kind:K[o.kind]?o.kind:'note',date:valid(o.date)?o.date:today(),title:o.title||(o.kind==='task'?String(o.body||'').split('\n')[0].slice(0,120)||null:null),body:String(o.body||''),done:!!o.done,doneAt:null,url:o.url||null,createdAt:now,updatedAt:now}));
+ if(!out.length)return toast('No encuentro apuntes. Pega la respuesta completa de la IA.');showImport(out)}
+async function importFiles(fs){const now=Date.now(),out=[];for(const f of fs)out.push({id:ulid(),kind:'note',date:ymd(new Date(f.lastModified)),title:f.name.replace(/\.\w+$/,'').slice(0,120),body:await f.text(),done:null,doneAt:null,url:null,createdAt:now,updatedAt:now});showImport(out)}
+async function onFile(f){try{const j=JSON.parse(await f.text());if(j.app!=='nodo-diario'||!Array.isArray(j.entries))throw Error('No es un backup de Nodo Diario');if(j.schemaVersion>1)throw Error('Actualiza la app');
+ const R=await merge(j.entries,false);pend=j.entries;$('#rb').innerHTML=`<h3>Resumen</h3>Nuevas: ${R.n}<br>Actualizadas: ${R.u}<br>Omitidas (local más reciente): ${R.s}<br>Slugs renombrados: ${R.ren}<br>Inválidas: ${R.bad.length} ${E(R.bad.slice(0,5).join(', '))}`;$('#rd').showModal()}catch(e){toast('Archivo rechazado: '+e.message)}}
+// ---------- acciones
+const go=async(v,o={})=>{if(S.v==='entry')await leave();Object.assign(S,{v},o);render()};
+async function leave(){clearTimeout(tm);if(dirty)await flush();const e=await db.entries.get(S.id);if(e&&!e.title&&!e.body.trim())await db.entries.delete(e.id)}
+function rd(){if(!cur)return;cur.title=$('#ti').value;if($('#bo'))cur.body=$('#bo').value;cur.kind=$('#kd').value;if(valid($('#dt').value))cur.date=$('#dt').value;if($('#ur'))cur.url=$('#ur').value||null}
+async function flush(){clearTimeout(tm);if(!dirty||S.v!=='entry')return;rd();try{const r=await save({...cur},{keep:true});cur=r;dirty=false;$('#si').textContent='Guardado ✓';navigator.storage?.persist?.();relPanel()}catch(e){$('#si').innerHTML='<span style="color:var(--ref)">No se pudo guardar: '+E(e.message)+'</span>'}}
+const mark=()=>{dirty=true;$('#si').textContent='Guardando…';clearTimeout(tm);tm=setTimeout(flush,500)};
+const A={ip:()=>{const n=$('#ip').value.trim();if(!n)return toast('Pega primero tus notas');navigator.clipboard.writeText(PROMPT()+n).then(()=>toast('Copiado: pégalo en tu IA'),()=>toast('No se pudo copiar'))},ii:()=>importLLM($('#ir').value),demo:async()=>{const d=today();for(const[k,t,b]of [['note','Viaje a Lisboa','Fin de semana largo en marzo. Hotel cerca de Alfama.\nPor decidir: vuelo o tren.\n#viajes'],['task','Reservar vuelos a Lisboa','Mirar precios para [[Viaje a Lisboa]]\n#viajes'],['note','Cena de familia del domingo','Hablar con los abuelos del [[Viaje a Lisboa]]. Llevar postre.\n#familia'],['idea','Playlist para la carretera','Fados y música portuguesa para el [[Viaje a Lisboa]]\n#musica #viajes'],['ref','Lisbon Story (película)','Verla antes del viaje: [[Viaje a Lisboa]]\n#cine'],['task','Renovar el pasaporte','#viajes']])await save(mk(k,d,t,b));toast('Ejemplo cargado: abre «Viaje a Lisboa» y mira sus conexiones');go('home')},go:(d)=>go(d.v),day:d=>go('day',{d:d.d}),mo:d=>{const[y,m]=S.m.split('-').map(Number),x=new Date(y,m-1+ +d.n,1);S.m=ymd(x).slice(0,7);render()},tod:()=>{S.m=today().slice(0,7);render()},
+ dd:d=>{const x=parse(S.d);x.setDate(x.getDate()+ +d.n);S.d=ymd(x);render()},ent:(d,t,e)=>{if(e.target.dataset.i)return;go('entry',{id:d.id,pv:false})},
+ tag:d=>go('search',{tag:d.t}),pv:async()=>{await flush();S.pv=!S.pv;render()},
+ wl:async d=>{const s=slugify(d.t),x=await db.entries.where('slug').equals(s).first();x?go('entry',{id:x.id,pv:false}):A.ghost({t:d.t})},
+ ghost:async d=>{const t=d.t;if(!t)return;const x=await db.entries.where('slug').equals(slugify(t)).first(),e=x||await save(mk('note',today(),t,''),{keep:true});go('entry',{id:e.id,pv:false})},
+ del:async()=>{const c={...cur};dirty=false;await db.entries.delete(c.id);toast('Borrada',()=>db.entries.put(c));go('day',{d:c.date})},
+ bk:async()=>{const entries=await db.entries.toArray();await dl(`nodo-backup-${today()}.json`,JSON.stringify({app:'nodo-diario',schemaVersion:1,exportedAt:new Date().toISOString(),entries},null,1));await db.meta.put({key:'lastBackupAt',value:Date.now()});render()},
+ ra:async()=>{const R=await merge(pend,true);$('#rd').close();toast(`Importadas ${R.n+R.u}`);render()},rx:()=>$('#rd').close(),
+ xd:async()=>{const r=await xrows(),f=$('#xo').value;if(!r.length)return toast('Alcance vacío');await dl(`nodo-export-${today()}.${f==='jsonl'?'jsonl.txt':f}`,fmt(r,f,$('#xs').value))},
+ xc:async()=>{const r=await xrows(),f=$('#xo').value;if(!r.length)return toast('Alcance vacío');await navigator.clipboard.writeText(fmt(r,f,$('#xs').value));toast('Copiado')},
+ cap:()=>{$('#cdt').value=S.v==='day'?S.d:today();$('#ct').value='';capK();S.ar=new Set;$('#cc').innerHTML='<div class="m">¿De qué área es? (opcional)</div>'+AR.map(a=>`<span class="chip" data-a="chip" data-t="${a.t}">${a.e} ${a.n}</span>`).join('');$('#cd').showModal();$('#ct').focus()},
+ cx:()=>$('#cd').close(),cs:()=>cs(false),ck:d=>{S.lk=d.k;try{localStorage.setItem('lk',d.k)}catch{}capK()},
+ chip:(d,t)=>{const s=S.ar||(S.ar=new Set);s.has(d.t)?s.delete(d.t):s.add(d.t);t.classList.toggle('on')},
+ ins:d=>{const b=$('#bo'),pos=b.selectionStart;b.setRangeText(d.v,pos-d.n,pos,'end');$('#ac').innerHTML='';b.focus();mark()}};
+const capK=()=>$('#ck').innerHTML=Object.entries(K).map(([k,v],i)=>`<button data-a="ck" data-k="${k}" class="${k===S.lk?'on':''}">${KI[k]} ${v}</button>`).join('')+`<div class="m" style="width:100%">${KH[S.lk]}</div>`;
+async function cs(keep){let t=$('#ct').value;if(!t.trim())return;const ar=[...S.ar||[]].filter(a=>!t.includes('#'+a)).map(a=>'#'+a).join(' ');if(ar)t+='\n'+ar;try{await quick(t,S.lk,valid($('#cdt').value)?$('#cdt').value:today())}catch(e){return toast(e.message)}$('#ct').value='';if(!keep)$('#cd').close();else $('#ct').focus()}
+document.onclick=e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset,t,e)};
+document.onchange=async e=>{const t=e.target,i=t.dataset.i;if(i==='chk'){const x=await db.entries.get(t.dataset.id);x.done=t.checked;await save(x);render()}
+ if(i==='rf'&&t.files[0])onFile(t.files[0]);if(i==='tf'&&t.files.length)importFiles([...t.files]);if(t.id==='ik'){S.lk=t.value}}
+document.oninput=async e=>{const t=e.target,i=t.dataset.i;if(t.id==='ia'){return}
+ if(i==='sf'){clearTimeout(sres.t);sres.t=setTimeout(sres,150)}if(i==='xf')xinfo();
+ if(['ti','bo','kd','dt','ur'].includes(t.id)){mark();if(t.id==='bo'){const pre=t.value.slice(0,t.selectionStart),m=pre.match(/\[\[([^\[\]\n]*)$|(?<![\w#\/&])#([\p{L}\p{N}_-]*)$/u);let h='';
+  if(m&&m[1]!==undefined){const es=await db.entries.filter(x=>x.title&&norm(x.title).includes(norm(m[1]))).limit(6).toArray();h=es.map(x=>`<span class="chip" data-a="ins" data-v="[[${E(x.title)}]]" data-n="${m[0].length}">${E(x.title)}</span>`).join('')}
+  else if(m){const tg=(await db.entries.orderBy('tags').uniqueKeys()).filter(x=>x.startsWith(norm(m[2]))).slice(0,8);h=tg.map(x=>`<span class="chip" data-a="ins" data-v="#${x} " data-n="${m[0].length}">#${x}</span>`).join('')}
+  $('#ac').innerHTML=h}}};
+document.onkeydown=e=>{const mod=e.metaKey||e.ctrlKey,ty=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+ if(mod&&e.code==='KeyK'){e.preventDefault();A.cap()}
+ else if($('#cd').open){if(mod&&e.key==='Enter'){e.preventDefault();cs(e.shiftKey)}if(e.altKey&&/^Digit[1-5]$/.test(e.code)){e.preventDefault();S.lk=Object.keys(K)[+e.code[5]-1];capK()}}
+ else if(e.target.id==='qa'&&e.key==='Enter'&&e.target.value.trim()){quick(e.target.value,'note',today())}
+ else if(e.target.id==='ia'&&e.key==='Enter'&&e.target.value.trim()){const k=$('#ik').value;S.lk=k;quick(e.target.value,k,S.d)}
+ else if(mod&&e.code==='KeyE'&&S.v==='entry'){e.preventDefault();A.pv()}
+ else if(e.key==='Escape'&&S.v==='entry')go('day',{d:cur?.date||today()});
+ else if(!ty&&!mod){if(e.key==='/'){e.preventDefault();go('search',{tag:''})}else if(e.key==='t'){S.m=today().slice(0,7);S.d=today();go('cal')}else if(S.v==='cal'&&/Page(Up|Down)/.test(e.key))A.mo({n:e.key==='PageUp'?-1:1})}};
+addEventListener('visibilitychange',()=>document.hidden&&flush());addEventListener('beforeunload',flush);addEventListener('blur',flush);
+async function render(){document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
+ try{$('#app').innerHTML=await({home,help,cal,day,entry,search,data}[S.v])()}catch(e){$('#app').innerHTML='<div class="warn err">Almacenamiento no disponible (¿navegación privada?): '+E(e.message)+'</div>';return}
+ if(S.v==='entry')relPanel();if(S.v==='search')sres();if(S.v==='data')xinfo();if(S.v==='day'&&!$('#app .r'))$('#ia')?.focus()}
+if(!navigator.storage&&!window.indexedDB)document.body.innerHTML='<div class="warn err">IndexedDB no disponible</div>';else{db.meta.get('createdAt').then(x=>x||db.meta.bulkPut([{key:'schemaVersion',value:1},{key:'createdAt',value:Date.now()}])).catch(()=>0);render()}
+</script></body></html>
