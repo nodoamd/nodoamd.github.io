@@ -159,7 +159,7 @@
                 <video id="storyVideo" data-boot="1" data-master="https://pub-cde9de8c9c464454b83b3dd0e1793e1b.r2.dev/Deathstranding-Samwindy-Videowlpr-83.mp4" width="1600" height="900" muted loop preload="metadata" playsinline poster="img/display/clips/deathstranding-samwindy-poster.webp" style="display: block; width:100%; height:100%; object-fit:cover;">
                     <source src="img/display/clips/deathstranding-samwindy.mp4" type="video/mp4">
                 </video>
-                <button id="toggleAudioBtn" type="button" aria-label="Toggle sound"
+                <button id="toggleAudioBtn" type="button" class="wlpr-audio-btn" data-audio-for="storyVideo" aria-label="Toggle sound"
                     style="
                         position: absolute;
                         bottom: 16px;
@@ -182,7 +182,7 @@
                     "
                     onmouseover="this.style.transform='scale(1.1)'; this.style.background='rgba(143, 109, 251, 0.9)';"
                     onmouseout="this.style.transform='scale(1)'; this.style.background='rgba(0, 0, 0, 0.7)';">
-                    <span id="audioIcon">🔇</span>
+                    <span id="audioIcon" class="wlpr-audio-icon">🔇</span>
                 </button>
             </div>
 
@@ -288,6 +288,31 @@
                         style="width:100%;height:100%;aspect-ratio:16/9;display:block;border-radius:20px;object-fit:cover;">
                         <source src="https://pub-cde9de8c9c464454b83b3dd0e1793e1b.r2.dev/Red%20Dead%20Redemption%202%202026.01.05%20-%2020.41.58.21-149.mp4" type="video/mp4">
                     </video>
+                    <button type="button" class="wlpr-audio-btn" data-audio-for="videoWLPRS" aria-label="Toggle sound"
+                        style="
+                            position: absolute;
+                            bottom: 16px;
+                            right: 16px;
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 50%;
+                            border: 2px solid rgba(255, 255, 255, 0.9);
+                            background: rgba(0, 0, 0, 0.7);
+                            backdrop-filter: blur(10px);
+                            color: white;
+                            font-size: 20px;
+                            cursor: pointer;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            transition: all 0.3s ease;
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                            z-index: 10;
+                        "
+                        onmouseover="this.style.transform='scale(1.1)'; this.style.background='rgba(143, 109, 251, 0.9)';"
+                        onmouseout="this.style.transform='scale(1)'; this.style.background='rgba(0, 0, 0, 0.7)';">
+                        <span class="wlpr-audio-icon">🔇</span>
+                    </button>
                 </div>
                 <div class="card-content">
                     <div>

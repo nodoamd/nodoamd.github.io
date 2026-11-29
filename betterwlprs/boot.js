@@ -221,57 +221,74 @@
     }
 
     function bindAudioToggle() {
-        const video = document.getElementById('storyVideo') || document.getElementById('videoWLPRS');
-        const btn = document.getElementById('toggleAudioBtn');
-        const icon = document.getElementById('audioIcon');
-        if (!video || !btn) return;
+        const BOOST = 2.4; // loud default (~240%) so in-game audio reads clearly
+        const boosters = new WeakMap();
 
-        let audioCtx = null;
-        let gainNode = null;
-        let hooked = false;
-
-        function ensureBoost() {
-            if (hooked) return;
+        function ensureBoost(video) {
+            let state = boosters.get(video);
+            if (state && state.hooked) return state;
+            state = { audioCtx: null, gainNode: null, hooked: false };
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) {
                 video.volume = 1;
-                return;
+                boosters.set(video, state);
+                return state;
             }
             try {
-                audioCtx = new AC();
-                const source = audioCtx.createMediaElementSource(video);
-                gainNode = audioCtx.createGain();
-                gainNode.gain.value = 2; // 200%
-                source.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                hooked = true;
+                state.audioCtx = new AC();
+                const source = state.audioCtx.createMediaElementSource(video);
+                state.gainNode = state.audioCtx.createGain();
+                state.gainNode.gain.value = BOOST;
+                source.connect(state.gainNode);
+                state.gainNode.connect(state.audioCtx.destination);
+                state.hooked = true;
             } catch (err) {
                 video.volume = 1;
             }
+            boosters.set(video, state);
+            return state;
         }
 
-        btn.addEventListener('click', async () => {
-            if (video.muted || video.dataset.userUnmuted !== '1') {
-                ensureBoost();
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    try { await audioCtx.resume(); } catch (e) {}
+        function setUi(btn, icon, on) {
+            if (icon) icon.textContent = on ? '🔊' : '🔇';
+            btn.style.borderColor = on ? 'rgba(143, 109, 251, 0.9)' : 'rgba(255, 255, 255, 0.9)';
+            btn.style.boxShadow = on ? '0 4px 12px rgba(143, 109, 251, 0.5)' : '0 4px 12px rgba(0, 0, 0, 0.3)';
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+
+        document.querySelectorAll('.wlpr-audio-btn[data-audio-for]').forEach((btn) => {
+            const video = document.getElementById(btn.getAttribute('data-audio-for'));
+            const icon = btn.querySelector('.wlpr-audio-icon');
+            if (!video) return;
+
+            btn.addEventListener('click', async () => {
+                // Only one loud preview at a time
+                document.querySelectorAll('video[data-user-unmuted="1"]').forEach((other) => {
+                    if (other === video) return;
+                    other.muted = true;
+                    other.dataset.userUnmuted = '0';
+                    document.querySelectorAll(`.wlpr-audio-btn[data-audio-for="${other.id}"]`).forEach((b) => {
+                        setUi(b, b.querySelector('.wlpr-audio-icon'), false);
+                    });
+                });
+
+                if (video.muted || video.dataset.userUnmuted !== '1') {
+                    const state = ensureBoost(video);
+                    if (state.audioCtx && state.audioCtx.state === 'suspended') {
+                        try { await state.audioCtx.resume(); } catch (e) {}
+                    }
+                    if (state.gainNode) state.gainNode.gain.value = BOOST;
+                    video.muted = false;
+                    video.volume = 1;
+                    video.dataset.userUnmuted = '1';
+                    video.play().catch(() => {});
+                    setUi(btn, icon, true);
+                } else {
+                    video.muted = true;
+                    video.dataset.userUnmuted = '0';
+                    setUi(btn, icon, false);
                 }
-                video.muted = false;
-                video.volume = 1;
-                video.dataset.userUnmuted = '1';
-                video.play().catch(() => {});
-                if (icon) icon.textContent = '🔊';
-                btn.style.borderColor = 'rgba(143, 109, 251, 0.9)';
-                btn.style.boxShadow = '0 4px 12px rgba(143, 109, 251, 0.5)';
-                btn.setAttribute('aria-pressed', 'true');
-            } else {
-                video.muted = true;
-                video.dataset.userUnmuted = '0';
-                if (icon) icon.textContent = '🔇';
-                btn.style.borderColor = 'rgba(255, 255, 255, 0.9)';
-                btn.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.3)';
-                btn.setAttribute('aria-pressed', 'false');
-            }
+            });
         });
     }
 
