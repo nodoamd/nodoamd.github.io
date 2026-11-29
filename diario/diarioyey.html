@@ -38,7 +38,15 @@ input[type=text],input:not([type]),textarea,#sq{width:100%;background:rgba(255,2
 textarea{min-height:46vh;resize:vertical;font:15.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:18px}
 .card{border:1px solid var(--l);border-radius:22px;padding:18px;margin:14px 0;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02))}
 .wl{color:var(--note);cursor:pointer;text-decoration:none}.wl.gh{border-bottom:1px dotted var(--m);color:var(--m)}.tg{color:var(--a);cursor:pointer}
-#pv{min-height:46vh;padding:8px 2px;font-size:16px;line-height:1.7}
+#pv{min-height:46vh;padding:18px 4px 28px;font-size:16.5px;line-height:1.7;font-family:Outfit,system-ui,sans-serif}
+#pv h1,#pv h2,#pv h3,#pv h4{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.2;margin:1.35em 0 .45em;color:var(--t)}
+#pv h1{font-size:1.85rem}#pv h2{font-size:1.45rem;color:var(--a2)}#pv h3{font-size:1.15rem;color:var(--a)}
+#pv p{margin:.55em 0}#pv ul,#pv ol{margin:.5em 0 .9em;padding-left:1.2em;color:var(--t)}
+#pv li{margin:.25em 0}#pv code{background:var(--s2);padding:.1em .35em;border-radius:6px;font-size:.92em}
+.kind-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.kind-tabs button{border-radius:999px;padding:8px 14px;font-size:13px;color:var(--m)}
+.kind-tabs button.on{background:rgba(212,165,116,.16);color:var(--a2);border-color:rgba(212,165,116,.4)}
+.editor-shell{border:1px solid var(--l);border-radius:20px;padding:4px 12px 8px;background:rgba(255,255,255,.03);margin-bottom:8px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--t);color:var(--ink);padding:12px 16px;border-radius:14px;z-index:20;display:none;box-shadow:0 16px 40px #0008}
 #toast button{margin-left:10px;color:var(--ink);background:#fff;border-radius:999px}
 dialog{background:#101218;color:var(--t);border:1px solid rgba(212,165,116,.35);border-radius:22px;width:min(560px,94vw);padding:18px;box-shadow:0 30px 80px #000a}
@@ -94,7 +102,7 @@ const strip=t=>t.replace(/```[\s\S]*?```/g,m=>' '.repeat(m.length)).replace(/`[^
 function derive(e){const x=strip((e.title||'')+'\n'+e.body),tags=new Set,links=new Set;
 for(const m of x.matchAll(TG))if(/\p{L}/u.test(m[1]))tags.add(norm(m[1]));
 for(const m of x.matchAll(WL)){const s=slugify(m[1]);if(s&&s!==e.slug)links.add(s)}e.tags=[...tags];e.links=[...links]}
-const S={v:'home',m:today().slice(0,7),d:today(),id:null,tag:'',pv:false,lk:(()=>{try{return localStorage.getItem('lk')||'note'}catch{return'note'}})()};let cur=null,dirty=false,tm;
+const S={v:'home',m:today().slice(0,7),d:today(),id:null,tag:'',kind:'',pv:null,lk:(()=>{try{return localStorage.getItem('lk')||'note'}catch{return'note'}})()};let cur=null,dirty=false,tm;
 const ttl=r=>r.title||(r.body.split('\n')[0]||'(vacía)').slice(0,90);
 async function save(e,o={}){return db.transaction('rw',db.entries,db.meta,async()=>{
  const old=await db.entries.get(e.id),now=Date.now();e.title=(e.title||'').trim().slice(0,120)||null;e.body=(e.body||'').slice(0,1e5);
@@ -154,11 +162,18 @@ async function day(){const rs=(await db.entries.where('date').equals(S.d).toArra
  ${rs.length?`<div class="tl">${rs.map(r=>rowH(r)).join('')}</div>`:'<p class="empty">Día vacío. Escribe abajo y pulsa Enter.</p>'}
  <div class="row"><select id="ik" style="width:auto">${Object.entries(K).map(([k,v])=>`<option value="${k}" ${k===S.lk?'selected':''}>${v}</option>`).join('')}</select><input id="ia" placeholder="Añadir y Enter…" autofocus style="flex:1"></div>`}
 async function entry(){const e=cur=await db.entries.get(S.id);if(!e)return'<p>No existe.</p>';dirty=false;
+ if(S.pv==null)S.pv=/^#{1,3}\s/m.test(e.body||'')||/^##\s/m.test(e.body||'');
  let body=`<textarea id="bo" ${S.pv?'hidden':''}>${E(e.body)}</textarea>`;if(S.pv){const sl=new Set((await db.entries.toArray()).map(x=>x.slug));body=`<div id="pv">${md(e.body,sl)}</div>`}
- return `<div class="row"><select id="kd" style="width:auto">${Object.entries(K).map(([k,v])=>`<option value="${k}" ${k===e.kind?'selected':''}>${v}</option>`).join('')}</select><input type="date" id="dt" value="${e.date}" style="width:auto"><button data-a="pv">${S.pv?'Editar':'Preview'} ⌘E</button><span id="si" class="m">Guardado ✓</span><button class="sp" data-a="del">Borrar</button></div>
- <input id="ti" placeholder="Título (necesario para poder enlazarla)" value="${E(e.title||'')}" style="font-size:20px;font-weight:600;margin-bottom:8px">${e.kind==='ref'?`<input id="ur" placeholder="https://…" value="${E(e.url||'')}" style="margin-bottom:8px">`:''}${body}<p class="m">Tip: #área para archivar · [[título de otra nota]] para conectar.</p><div id="ac"></div><div id="rel"></div>`}
-function md(t,sl){return E(t).replace(/^(#{1,3}) (.*)$/gm,(m,h,x)=>`<h${h.length+1}>${x}</h${h.length+1}>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>')
- .replace(/\[\[([^\[\]\n]{1,80})\]\]/g,(m,x)=>{const s=slugify(x);return `<a class="wl ${sl.has(s)?'':'gh'}" data-a="wl" data-t="${x}">${x}</a>`}).replace(TG,(m,x)=>`<a class="tg" data-a="tag" data-t="${norm(x)}">#${x}</a>`).replace(/\n/g,'<br>')}
+ return `<div class="row"><select id="kd" style="width:auto">${Object.entries(K).map(([k,v])=>`<option value="${k}" ${k===e.kind?'selected':''}>${v}</option>`).join('')}</select><input type="date" id="dt" value="${e.date}" style="width:auto"><button data-a="pv" class="${S.pv?'on':''}">${S.pv?'Editar':'Ver bonito'} ⌘E</button><span id="si" class="m">Guardado ✓</span><button class="sp" data-a="del">Borrar</button></div>
+ <input id="ti" placeholder="Título (necesario para poder enlazarla)" value="${E(e.title||'')}" style="font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:500;margin:8px 0 12px;border:0;background:transparent;padding-left:0">${e.kind==='ref'?`<input id="ur" placeholder="https://…" value="${E(e.url||'')}" style="margin-bottom:8px">`:''}<div class="editor-shell">${body}</div><p class="m">Editar = texto plano. Ver bonito = títulos y formato. Tags: mejor 1–3 (#nodo). Wikilinks: [[otra nota]].</p><div id="ac"></div><div id="rel"></div>`}
+function md(t,sl){let s=E(t);
+ s=s.replace(/^(#{1,3})\s+(.+)$/gm,(m,h,x)=>`<h${h.length}>${x}</h${h.length}>`);
+ s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>');
+ s=s.replace(/^(?:- |\• )(.+)$/gm,'<li>$1</li>');
+ s=s.replace(/(?:<li>.*<\/li>\n?)+/g,m=>`<ul>${m}</ul>`);
+ s=s.replace(/\[\[([^\[\]\n]{1,80})\]\]/g,(m,x)=>{const sg=slugify(x);return `<a class="wl ${sl.has(sg)?'':'gh'}" data-a="wl" data-t="${x}">${x}</a>`});
+ s=s.replace(TG,(m,x)=>`<a class="tg" data-a="tag" data-t="${norm(x)}">#${x}</a>`);
+ return s.replace(/\n/g,'<br>').replace(/<\/h([1-3])><br>/g,'</h$1>').replace(/<\/ul><br>/g,'</ul>').replace(/<br><ul>/g,'<ul>')}
 async function relPanel(){const e=cur;if(!e||S.v!=='entry'||!$('#rel'))return;const orig={};for(const m of e.body.matchAll(WL))orig[slugify(m[1])]=m[1];
  const back=e.slug?await db.entries.where('links').equals(e.slug).filter(x=>x.id!==e.id).toArray():[];
  const out=(await Promise.all(e.links.map(async s=>({s,t:orig[s]||s,e:await db.entries.where('slug').equals(s).first()})))).sort((a,b)=>!!b.e-!!a.e);
@@ -167,27 +182,29 @@ async function relPanel(){const e=cur;if(!e||S.v!=='entry'||!$('#rel'))return;co
  const L=(h,a)=>a.length?`<h3>${h}</h3>${a.join('')}`:'';
  $('#rel').innerHTML=L('Enlazada desde',back.map(r=>rowH(r,{showDate:true})))+L('Enlaza a',out.map(o=>o.e?rowH(o.e,{showDate:true}):`<article class="tl-item" style="--kind:var(--m)"><div class="tl-card"><span class="wl gh" data-a="ghost" data-t="${E(o.t)}">${E(o.t)}</span><p class="tl-ex">no existe · clic para crear</p></div></article>`))+L('Mismos tags',sh.map(o=>rowH(o.x,{showDate:true})))
  ||'<p class="empty">Sin relaciones. Usa #tag o [[nota]]</p>'}
-async function search(){
- return `<h2>Explorar</h2><input id="sq" data-i="sf" placeholder="Buscar o #tag" value="${E(S.tag?'#'+S.tag:'')}"><div class="filters"><select id="sk" data-i="sf"><option value="">Todos</option>${Object.entries(K).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input type="date" id="sa" data-i="sf"><input type="date" id="sb" data-i="sf"><label><input type="checkbox" id="sp" data-i="sf" style="width:auto"> Pendientes</label></div><div id="sr"></div>`}
-async function sres(){const q=$('#sq').value.trim(),k=$('#sk').value,a=$('#sa').value,b=$('#sb').value,pe=$('#sp').checked,all=await db.entries.toArray();let tg='',tx=q;
+async function search(){const k0=S.kind||'';
+ return `<h2>Explorar</h2><input id="sq" data-i="sf" placeholder="Buscar o #tag" value="${E(S.tag?'#'+S.tag:'')}"><div class="kind-tabs"><button data-a="skind" data-k="" class="${!k0?'on':''}">Todo</button><button data-a="skind" data-k="note" class="${k0==='note'?'on':''}">Notas</button><button data-a="skind" data-k="task" class="${k0==='task'?'on':''}">Tareas</button><button data-a="skind" data-k="idea" class="${k0==='idea'?'on':''}">Ideas</button><button data-a="skind" data-k="ref" class="${k0==='ref'?'on':''}">Guardados</button><button data-a="skind" data-k="bar" class="${k0==='bar'?'on':''}">Frases</button></div><div class="filters"><select id="sk" data-i="sf" hidden><option value="">Todos</option>${Object.entries(K).map(([k,v])=>`<option value="${k}" ${k===k0?'selected':''}>${v}</option>`).join('')}</select><input type="date" id="sa" data-i="sf"><input type="date" id="sb" data-i="sf"><label><input type="checkbox" id="sp" data-i="sf" style="width:auto"> Solo pendientes</label></div><div id="sr"></div>`}
+async function sres(){const q=$('#sq').value.trim(),k=$('#sk')?.value||S.kind||'',a=$('#sa').value,b=$('#sb').value,pe=$('#sp').checked,all=await db.entries.toArray();let tg='',tx=q;
  if(q[0]==='#'){tg=norm(q.slice(1));tx=''}const tc={},gh={},sl=new Set(all.map(x=>x.slug));
  all.forEach(x=>{x.tags.forEach(t=>tc[t]=(tc[t]||0)+1);for(const m of x.body.matchAll(WL)){const s=slugify(m[1]);if(s&&!sl.has(s))gh[s]=m[1]}});
  const rs=all.filter(x=>(!tg||x.tags.includes(tg))&&(!k||x.kind===k)&&(!a||x.date>=a)&&(!b||x.date<=b)&&(!pe||(x.kind==='task'&&!x.done))&&(!tx||norm((x.title||'')+' '+x.body).includes(norm(tx)))).sort((x,y)=>y.date.localeCompare(x.date)||y.updatedAt-x.updatedAt);
- const topTags=Object.entries(tc).sort((x,y)=>y[1]-x[1]).slice(0,18);
- $('#sr').innerHTML=`${topTags.length?`<div class="tag-cloud">${topTags.map(([t,n])=>`<span class="chip ${tg===t?'on':''}" data-a="tag" data-t="${t}">#${t}<span class="m">${n}</span></span>`).join('')}</div>`:''}
- <div class="count-pill">${rs.length} en la línea del tiempo</div>
+ const area=new Set(AREAS.concat(['nodo']));
+ const topTags=Object.entries(tc).filter(([t,n])=>(area.has(t)||n>=2)&&!/^dia\d+$/i.test(t)).sort((x,y)=>y[1]-x[1]).slice(0,8);
+ const nNote=rs.filter(x=>x.kind==='note').length,nTask=rs.filter(x=>x.kind==='task').length;
+ $('#sr').innerHTML=`${topTags.length?`<div class="tag-cloud">${topTags.map(([t,n])=>`<span class="chip ${tg===t?'on':''}" data-a="tag" data-t="${t}">#${t}<span class="m">${n}</span></span>`).join('')}</div>`:'<p class="m">Pocos tags (mejor así). Usa 1–3 por nota.</p>'}
+ <div class="count-pill">${rs.length} · ${nNote} notas · ${nTask} tareas</div>
  ${rs.length?timeline(rs.slice(0,200)): `<p class="empty">Nada para «${E(q)}». ${q?`<button data-a="ghost" data-t="${E(q)}">Crear «${E(q)}»</button>`:''}</p>`}
  ${Object.keys(gh).length?`<h3>Sin resolver</h3><div class="tag-cloud">${Object.values(gh).map(t=>`<span class="chip" data-a="ghost" data-t="${E(t)}">[[${E(t)}]]</span>`).join('')}</div>`:''}`}
 async function data(){const lb=(await db.meta.get('lastBackupAt'))?.value,n=await db.entries.count(),es=await Promise.resolve(navigator.storage?.estimate?.()).catch(()=>0),pr=await Promise.resolve(navigator.storage?.persisted?.()).catch(()=>false);
  return `<h2>Datos</h2><div class="card"><b>Backup</b><p class="m">${n} entradas · última copia: ${lb?new Date(lb).toLocaleString('es'):'nunca'} · almacenamiento ${pr?'persistente':'no garantizado'} (${es?(es.usage/1e6).toFixed(1):'?'} MB)</p><button class="p" data-a="bk">Descargar backup JSON</button></div>
  <div class="card"><b>Vaciar diario</b><p class="m">Borra todas las entradas. Antes descarga un backup de seguridad. Escribe <b>BORRAR</b> para confirmar. Puedes deshacer 8 s.</p><div class="row"><input id="wipeConfirm" placeholder="Escribe BORRAR" style="width:160px"><button data-a="wipe" style="border-color:var(--ref);color:var(--ref)">Vaciar todo</button></div><div class="row"><input id="wipeTag" placeholder="#tag a borrar (ej: nodo)" style="width:200px"><button data-a="wipeTag">Borrar solo ese tag</button></div></div>
  <div class="card"><b>Restaurar (merge)</b><p class="m">Gana el updatedAt mayor. Verás un resumen antes de aplicar.</p><input type="file" accept=".json" data-i="rf"></div>
- <div class="card"><b>📥 Importar tus notas (Apple Notes u otra app) con ayuda de una IA</b>
-<p class="m"><b>Paso 1.</b> Pega aquí tus notas en bruto (mejor en tandas de unas 30). Pulsa «Copiar» y pégalo en tu IA (ChatGPT, Claude…): te las devuelve ordenadas.</p>
-<textarea id="ip" style="min-height:120px" placeholder="Pega aquí tus notas de Apple Notes"></textarea><div class="row"><button class="p" data-a="ip">Copiar instrucciones + notas</button></div>
-<p class="m"><b>Paso 2.</b> Pega aquí la respuesta de la IA y pulsa Importar. Verás un resumen antes de guardar nada.</p>
-<textarea id="ir" style="min-height:120px" placeholder="Pega aquí la respuesta de la IA (líneas con {...})"></textarea><div class="row"><button class="p" data-a="ii">Importar</button></div>
-<p class="m">¿Ya tienes archivos .txt o .md? Cada uno será una nota: <input type="file" multiple accept=".txt,.md" data-i="tf"></p></div>
+ <div class="card"><b>📥 Importar notas (sí funciona)</b>
+<p class="m"><b>Opción A — archivo:</b> elige .txt o .md (uno por nota). No lee iCloud solo: primero exporta/copia el texto.</p>
+<p class="m"><input type="file" multiple accept=".txt,.md,.text" data-i="tf"></p>
+<p class="m"><b>Opción B — ChatGPT/Claude:</b> pega notas en bruto → Copiar prompt → pégalo en la IA → pega aquí su respuesta (líneas JSON <code>{...}</code>) → Importar. Verás resumen antes de guardar.</p>
+<textarea id="ip" style="min-height:90px" placeholder="Notas en bruto (opcional, para el prompt)"></textarea><div class="row"><button data-a="ip">Copiar instrucciones + notas</button></div>
+<textarea id="ir" style="min-height:110px" placeholder="Pega aquí líneas {...} o el archivo nodo-contactos-para-pegar.txt"></textarea><div class="row"><button class="p" data-a="ii">Importar pegado</button></div></div>
 <div class="card"><b>Exportar para LLM</b><div class="row"><select id="xs" data-i="xf"><option value="all">Todo</option><option value="today">Hoy</option><option value="range">Rango de fechas</option><option value="tag">Un tag</option></select><input id="xt" data-i="xf" placeholder="tag" style="width:110px"><input type="date" id="xa" data-i="xf" style="width:auto"><input type="date" id="xb" data-i="xf" style="width:auto"></div>
  <div class="row"><select id="xo" data-i="xf"><option>md</option><option>txt</option><option>json</option><option>jsonl</option></select><label><input type="checkbox" id="xd" data-i="xf" checked style="width:auto"> incluir tareas hechas</label></div><p id="xi" class="m"></p><button class="p" data-a="xd">Descargar</button> <button data-a="xc">Copiar</button></div>`}
 async function xrows(){const s=$('#xs').value,t=norm($('#xt').value.replace('#','')),a=$('#xa').value,b=$('#xb').value;let r=await db.entries.toArray();
@@ -234,10 +251,10 @@ function rd(){if(!cur)return;cur.title=$('#ti').value;if($('#bo'))cur.body=$('#b
 async function flush(){clearTimeout(tm);if(!dirty||S.v!=='entry')return;rd();try{const r=await save({...cur},{keep:true});cur=r;dirty=false;$('#si').textContent='Guardado ✓';navigator.storage?.persist?.();relPanel()}catch(e){$('#si').innerHTML='<span style="color:var(--ref)">No se pudo guardar: '+E(e.message)+'</span>'}}
 const mark=()=>{dirty=true;$('#si').textContent='Guardando…';clearTimeout(tm);tm=setTimeout(flush,500)};
 const A={ip:()=>{const n=$('#ip').value.trim();if(!n)return toast('Pega primero tus notas');navigator.clipboard.writeText(PROMPT()+n).then(()=>toast('Copiado: pégalo en tu IA'),()=>toast('No se pudo copiar'))},ii:()=>importLLM($('#ir').value),demo:async()=>{const d=today();for(const[k,t,b]of [['note','Viaje a Lisboa','Fin de semana largo en marzo. Hotel cerca de Alfama.\nPor decidir: vuelo o tren.\n#viajes'],['task','Reservar vuelos a Lisboa','Mirar precios para [[Viaje a Lisboa]]\n#viajes'],['note','Cena de familia del domingo','Hablar con los abuelos del [[Viaje a Lisboa]]. Llevar postre.\n#familia'],['idea','Playlist para la carretera','Fados y música portuguesa para el [[Viaje a Lisboa]]\n#musica #viajes'],['ref','Lisbon Story (película)','Verla antes del viaje: [[Viaje a Lisboa]]\n#cine'],['task','Renovar el pasaporte','#viajes']])await save(mk(k,d,t,b));toast('Ejemplo cargado: abre «Viaje a Lisboa» y mira sus conexiones');go('home')},go:(d)=>go(d.v),day:d=>go('day',{d:d.d}),mo:d=>{const[y,m]=S.m.split('-').map(Number),x=new Date(y,m-1+ +d.n,1);S.m=ymd(x).slice(0,7);render()},tod:()=>{S.m=today().slice(0,7);render()},
- dd:d=>{const x=parse(S.d);x.setDate(x.getDate()+ +d.n);S.d=ymd(x);render()},ent:(d,t,e)=>{if(e.target.dataset.i)return;go('entry',{id:d.id,pv:false})},
- tag:d=>go('search',{tag:d.t}),pv:async()=>{await flush();S.pv=!S.pv;render()},
- wl:async d=>{const s=slugify(d.t),x=await db.entries.where('slug').equals(s).first();x?go('entry',{id:x.id,pv:false}):A.ghost({t:d.t})},
- ghost:async d=>{const t=d.t;if(!t)return;const x=await db.entries.where('slug').equals(slugify(t)).first(),e=x||await save(mk('note',today(),t,''),{keep:true});go('entry',{id:e.id,pv:false})},
+ dd:d=>{const x=parse(S.d);x.setDate(x.getDate()+ +d.n);S.d=ymd(x);render()},ent:(d,t,e)=>{if(e.target.dataset.i)return;go('entry',{id:d.id,pv:null})},
+ tag:d=>go('search',{tag:d.t,kind:S.kind||''}),skind:d=>{S.kind=d.k||'';if($('#sk'))$('#sk').value=S.kind;document.querySelectorAll('.kind-tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.k||'')===S.kind));sres()},pv:async()=>{await flush();S.pv=!S.pv;render()},
+ wl:async d=>{const s=slugify(d.t),x=await db.entries.where('slug').equals(s).first();x?go('entry',{id:x.id,pv:null}):A.ghost({t:d.t})},
+ ghost:async d=>{const t=d.t;if(!t)return;const x=await db.entries.where('slug').equals(slugify(t)).first(),e=x||await save(mk('note',today(),t,''),{keep:true});go('entry',{id:e.id,pv:null})},
  del:async()=>{const c={...cur};dirty=false;await db.entries.delete(c.id);toast('Borrada',()=>db.entries.put(c));go('day',{d:c.date})},
  bk:async()=>{const entries=await db.entries.toArray();await dl(`nodo-backup-${today()}.json`,JSON.stringify({app:'nodo-diario',schemaVersion:1,exportedAt:new Date().toISOString(),entries},null,1));await db.meta.put({key:'lastBackupAt',value:Date.now()});render()},
  wipe:async()=>{const conf=($('#wipeConfirm')?.value||'').trim();if(conf!=='BORRAR')return toast('Escribe BORRAR para confirmar');const snap=await db.entries.toArray();if(!snap.length)return toast('Ya está vacío');await dl(`nodo-backup-antes-vaciar-${today()}.json`,JSON.stringify({app:'nodo-diario',schemaVersion:1,exportedAt:new Date().toISOString(),entries:snap},null,1));await db.entries.clear();S.id=null;cur=null;dirty=false;toast(`Vacío · ${snap.length} borradas`,async()=>{await db.entries.bulkPut(snap);render()});go('home')},
