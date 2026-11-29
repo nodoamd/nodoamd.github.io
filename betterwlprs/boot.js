@@ -221,24 +221,56 @@
     }
 
     function bindAudioToggle() {
-        const video = document.getElementById('videoWLPRS');
+        const video = document.getElementById('storyVideo') || document.getElementById('videoWLPRS');
         const btn = document.getElementById('toggleAudioBtn');
         const icon = document.getElementById('audioIcon');
         if (!video || !btn) return;
-        btn.addEventListener('click', () => {
+
+        let audioCtx = null;
+        let gainNode = null;
+        let hooked = false;
+
+        function ensureBoost() {
+            if (hooked) return;
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) {
+                video.volume = 1;
+                return;
+            }
+            try {
+                audioCtx = new AC();
+                const source = audioCtx.createMediaElementSource(video);
+                gainNode = audioCtx.createGain();
+                gainNode.gain.value = 2; // 200%
+                source.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                hooked = true;
+            } catch (err) {
+                video.volume = 1;
+            }
+        }
+
+        btn.addEventListener('click', async () => {
             if (video.muted || video.dataset.userUnmuted !== '1') {
+                ensureBoost();
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    try { await audioCtx.resume(); } catch (e) {}
+                }
                 video.muted = false;
+                video.volume = 1;
                 video.dataset.userUnmuted = '1';
                 video.play().catch(() => {});
                 if (icon) icon.textContent = '🔊';
                 btn.style.borderColor = 'rgba(143, 109, 251, 0.9)';
                 btn.style.boxShadow = '0 4px 12px rgba(143, 109, 251, 0.5)';
+                btn.setAttribute('aria-pressed', 'true');
             } else {
                 video.muted = true;
                 video.dataset.userUnmuted = '0';
                 if (icon) icon.textContent = '🔇';
                 btn.style.borderColor = 'rgba(255, 255, 255, 0.9)';
                 btn.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.3)';
+                btn.setAttribute('aria-pressed', 'false');
             }
         });
     }

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Timeline — BetterWLPRS</title>
+  <link rel="icon" type="image/png" href="img/logobetterwlprs.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://pub-cde9de8c9c464454b83b3dd0e1793e1b.r2.dev" crossorigin>
+  <link rel="preconnect" href="https://wsrv.nl" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="timeline.css">
+</head>
+<body>
+
+  <!-- Persistent UI: stays OUTSIDE the Barba container -->
+  <header class="nav">
+    <div class="nav__brand">
+      <a class="nav__logo" href="index.html">BetterWLPRS</a>
+      <nav class="nav__links" aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="galeria.html">Gallery</a>
+        <a href="timeline.html" aria-current="page">Timeline</a>
+        <a href="index.html#how">How it works</a>
+      </nav>
+    </div>
+    <nav class="filters" aria-label="Filter wallpapers">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="static" aria-pressed="false">Static</button>
+      <button type="button" data-filter="video" aria-pressed="false">Video</button>
+      <button type="button" data-filter="movie" aria-pressed="false">Movie</button>
+      <i class="filters__bar" aria-hidden="true"></i>
+    </nav>
+  </header>
+
+  <div data-barba="wrapper">
+    <main data-barba="container" data-barba-namespace="timeline">
+
+      <section class="tl" data-timeline data-source="gallery">
+        <div class="tl__ambient" aria-hidden="true"></div>
+        <div class="tl__vignette" aria-hidden="true"></div>
+
+        <div class="tl__stage" tabindex="0" role="button" aria-label="Open wallpaper full size"></div>
+
+        <div class="tl__dock">
+          <div class="tl__meta">
+            <span>Newest</span>
+            <p class="tl__label" aria-live="polite"></p>
+            <span>Oldest</span>
+          </div>
+          <div class="tl__track" tabindex="0" role="slider" aria-label="Wallpaper timeline" aria-valuemin="1" aria-valuenow="1">
+            <div class="tl__ruler"></div>
+            <i class="tl__head" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="tl__lightbox" hidden></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="gsap/gsap.min.js"></script>
+  <script src="photo-manifest.js"></script>
+  <script src="netlify-wallpapers.js"></script>
+  <script src="media.js"></script>
+  <!-- Barba.js (optional): load it before timeline.js and wire the hooks shown at the top of timeline.js -->
+  <script src="timeline.js"></script>
+</body>
+</html>
