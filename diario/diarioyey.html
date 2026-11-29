@@ -124,9 +124,9 @@ async function home(){const all=await db.entries.toArray(),h=new Date().getHours
  if(!all.length)return `<h2>${g} 👋</h2><div class="card hero"><b>Bienvenido a tu diario</b><p>Un solo sitio para apuntar lo que quieras (trabajo, viajes, familia, música, pelis…) y que todo quede conectado. Sin cuenta: tus datos se quedan en tu navegador.</p><button class="p" data-a="cap">＋ Escribir mi primera nota</button> <button data-a="demo">Ver un ejemplo ya relleno</button> <button data-a="go" data-v="help">Cómo funciona</button></div>`;
  const pend=all.filter(x=>x.kind==='task'&&!x.done).sort((a,b)=>a.date.localeCompare(b.date)),rec=[...all].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,6);
  return `<h2>${g}</h2><input id="qa" placeholder="Apunta algo y pulsa Enter…">
- <h3>Áreas</h3><div class="ag">${AR.map(a=>{const x=all.filter(y=>y.tags.includes(a.t)),t=x.filter(y=>y.kind==='task'&&!y.done).length;return `<div class="ac" style="--c:${a.c}" data-a="tag" data-t="${a.t}"><span style="font-size:22px">${a.e}</span><b>${a.n}</b><span class="m">${x.length}${t?' · '+t+' pendientes':''}</span></div>`}).join('')}</div>
  <h3>Por hacer</h3>${pend.length?`<div class="tl">${pend.slice(0,8).map(r=>rowH(r,{showDate:true})).join('')}</div>`:'<p class="empty">Nada pendiente. Captura una tarea.</p>'}
- <h3>Lo último</h3><div class="tl">${rec.map(r=>rowH(r,{showDate:true})).join('')}</div>`}
+ <h3>Lo último</h3><div class="tl">${rec.map(r=>rowH(r,{showDate:true})).join('')}</div>
+ <h3>Áreas</h3><div class="ag">${AR.map(a=>{const x=all.filter(y=>y.tags.includes(a.t)),t=x.filter(y=>y.kind==='task'&&!y.done).length;return `<div class="ac" style="--c:${a.c}" data-a="tag" data-t="${a.t}"><span style="font-size:22px">${a.e}</span><b>${a.n}</b><span class="m">${x.length}${t?' · '+t+' pendientes':''}</span></div>`}).join('')}</div>`}
 function help(){return `<h2>Cómo funciona</h2>
 <div class="card"><b>1 · Apunta rápido</b><p>Pulsa <kbd>⌘K</kbd> (o <kbd>Ctrl K</kbd>) o el botón ＋ Capturar. Escribe, elige tipo y área, y guarda con <kbd>⌘/Ctrl Enter</kbd>. Cinco segundos.</p></div>
 <div class="card"><b>2 · Tipos de apunte</b>${Object.keys(K).map(k=>`<p>${KI[k]} <b>${K[k]}</b>: ${KH[k]}</p>`).join('')}</div>
@@ -245,7 +245,12 @@ async function importFiles(fs){const now=Date.now(),out=[];for(const f of fs)out
 async function onFile(f){try{const j=JSON.parse(await f.text());if(j.app!=='nodo-diario'||!Array.isArray(j.entries))throw Error('No es un backup de Nodo Diario');if(j.schemaVersion>1)throw Error('Actualiza la app');
  const R=await merge(j.entries,false);pend=j.entries;$('#rb').innerHTML=`<h3>Resumen</h3>Nuevas: ${R.n}<br>Actualizadas: ${R.u}<br>Omitidas (local más reciente): ${R.s}<br>Slugs renombrados: ${R.ren}<br>Inválidas: ${R.bad.length} ${E(R.bad.slice(0,5).join(', '))}`;$('#rd').showModal()}catch(e){toast('Archivo rechazado: '+e.message)}}
 // ---------- acciones
-const go=async(v,o={})=>{if(S.v==='entry')await leave();Object.assign(S,{v},o);render()};
+function snapState(){return {v:S.v,m:S.m,d:S.d,id:S.id,tag:S.tag||'',kind:S.kind||'',pv:S.pv}}
+function pushNav(replace=false){const st=snapState(),url='#'+[st.v,st.v==='day'?st.d:'',st.v==='entry'?st.id:'',st.v==='search'?(st.tag||st.kind||''):''].filter(Boolean).join('/');
+ try{replace?history.replaceState(st,'',url||location.pathname):history.pushState(st,'',url||location.pathname)}catch{}}
+const go=async(v,o={},nav={push:true})=>{if(S.v==='entry')await leave();Object.assign(S,{v},o);if(nav.push!==false)pushNav(!!nav.replace);render()};
+addEventListener('popstate',async e=>{const st=e.state;if(!st||!st.v){Object.assign(S,{v:'home',id:null,tag:'',kind:''});render();return}
+ if(S.v==='entry')await leave();Object.assign(S,{v:st.v,m:st.m||S.m,d:st.d||S.d,id:st.id||null,tag:st.tag||'',kind:st.kind||'',pv:st.pv??null});render()});
 async function leave(){clearTimeout(tm);if(dirty)await flush();const e=await db.entries.get(S.id);if(e&&!e.title&&!e.body.trim())await db.entries.delete(e.id)}
 function rd(){if(!cur)return;cur.title=$('#ti').value;if($('#bo'))cur.body=$('#bo').value;cur.kind=$('#kd').value;if(valid($('#dt').value))cur.date=$('#dt').value;if($('#ur'))cur.url=$('#ur').value||null}
 async function flush(){clearTimeout(tm);if(!dirty||S.v!=='entry')return;rd();try{const r=await save({...cur},{keep:true});cur=r;dirty=false;$('#si').textContent='Guardado ✓';navigator.storage?.persist?.();relPanel()}catch(e){$('#si').innerHTML='<span style="color:var(--ref)">No se pudo guardar: '+E(e.message)+'</span>'}}
@@ -283,11 +288,11 @@ document.onkeydown=e=>{const mod=e.metaKey||e.ctrlKey,ty=/INPUT|TEXTAREA|SELECT/
  else if(e.target.id==='qa'&&e.key==='Enter'&&e.target.value.trim()){quick(e.target.value,'note',today())}
  else if(e.target.id==='ia'&&e.key==='Enter'&&e.target.value.trim()){const k=$('#ik').value;S.lk=k;quick(e.target.value,k,S.d)}
  else if(mod&&e.code==='KeyE'&&S.v==='entry'){e.preventDefault();A.pv()}
- else if(e.key==='Escape'&&S.v==='entry')go('day',{d:cur?.date||today()});
+ else if(e.key==='Escape'&&S.v!=='home'){e.preventDefault();if(history.state)history.back();else go('home',{},{replace:true})}
  else if(!ty&&!mod){if(e.key==='/'){e.preventDefault();go('search',{tag:''})}else if(e.key==='t'){S.m=today().slice(0,7);S.d=today();go('cal')}else if(S.v==='cal'&&/Page(Up|Down)/.test(e.key))A.mo({n:e.key==='PageUp'?-1:1})}};
 addEventListener('visibilitychange',()=>document.hidden&&flush());addEventListener('beforeunload',flush);addEventListener('blur',flush);
 async function render(){document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
  try{$('#app').innerHTML=await({home,help,cal,day,entry,search,data}[S.v])()}catch(e){$('#app').innerHTML='<div class="warn err">Almacenamiento no disponible (¿navegación privada?): '+E(e.message)+'</div>';return}
  if(S.v==='entry')relPanel();if(S.v==='search')sres();if(S.v==='data')xinfo();if(S.v==='day'&&!$('#app .tl-item'))$('#ia')?.focus()}
-if(!navigator.storage&&!window.indexedDB)document.body.innerHTML='<div class="warn err">IndexedDB no disponible</div>';else{db.meta.get('createdAt').then(x=>x||db.meta.bulkPut([{key:'schemaVersion',value:1},{key:'createdAt',value:Date.now()}])).catch(()=>0);render()}
+if(!navigator.storage&&!window.indexedDB)document.body.innerHTML='<div class="warn err">IndexedDB no disponible</div>';else{db.meta.get('createdAt').then(x=>x||db.meta.bulkPut([{key:'schemaVersion',value:1},{key:'createdAt',value:Date.now()}])).catch(()=>0);pushNav(true);render()}
 </script></body></html>
