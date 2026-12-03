@@ -1,25 +1,47 @@
 <!DOCTYPE html>
-<html lang="es">
+<!-- Idioma de entrada: catalán. Conmutador CA · ES · EN. -->
+<html lang="ca">
 <head>
+  <script>
+    (function () {
+      var langs = ['ca', 'es', 'en'];
+      var q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+      var saved = null;
+      try { saved = localStorage.getItem('nodo-lang'); } catch (e) {}
+      var lang = langs.indexOf(q) >= 0 ? q : (langs.indexOf(saved) >= 0 ? saved : 'ca');
+      document.documentElement.lang = lang === 'en' ? 'en' : lang;
+      document.documentElement.dataset.lang = lang;
+      window.NODO_LANG = lang;
+      if (lang !== 'ca') document.documentElement.classList.add('i18n-wait');
+      try { localStorage.setItem('nodo-lang', lang); } catch (e) {}
+    })();
+  </script>
+  <style>html.i18n-wait,html.i18n-wait body{background:#F8F8FC}html.i18n-wait body{visibility:hidden}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nodo Studio — Webs a medida · Nodo Conecta</title>
-  <meta name="description" content="Nodo Studio en Barcelona. Webs hechas a medida. Nodo Conecta." />
+  <title>Nodo Studio — Webs a mida · Nodo Conecta</title>
+  <meta name="description" content="Nodo Studio a Barcelona. Webs fetes a mida. Nodo Conecta." />
   <link rel="canonical" href="https://nodoamd.github.io/" />
+  <link rel="alternate" hreflang="ca" href="https://nodoamd.github.io/?lang=ca" />
+  <link rel="alternate" hreflang="es" href="https://nodoamd.github.io/?lang=es" />
+  <link rel="alternate" hreflang="en" href="https://nodoamd.github.io/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://nodoamd.github.io/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nodoamd.github.io/" />
   <meta property="og:site_name" content="Nodo" />
-  <meta property="og:locale" content="es_ES" />
-  <meta property="og:title" content="Nodo Studio — Webs a medida · Nodo Conecta" />
-  <meta property="og:description" content="Nodo Studio en Barcelona. Webs hechas a medida. Nodo Conecta." />
+  <meta property="og:locale" content="ca_ES" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="Nodo Studio — Webs a mida · Nodo Conecta" />
+  <meta property="og:description" content="Nodo Studio a Barcelona. Webs fetes a mida. Nodo Conecta." />
   <meta property="og:image" content="https://nodoamd.github.io/img/og-nodo.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Web a medida por Nodo Studio" />
+  <meta property="og:image:alt" content="Web a mida de Nodo Studio" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Nodo Studio — Webs a medida · Nodo Conecta" />
-  <meta name="twitter:description" content="Nodo Studio en Barcelona. Webs hechas a medida. Nodo Conecta." />
+  <meta name="twitter:title" content="Nodo Studio — Webs a mida · Nodo Conecta" />
+  <meta name="twitter:description" content="Nodo Studio a Barcelona. Webs fetes a mida. Nodo Conecta." />
   <meta name="twitter:image" content="https://nodoamd.github.io/img/og-nodo.jpg" />
   <link rel="icon" href="img/nodedos.png" type="image/png" />
 
@@ -27,6 +49,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/main.css?v=20260929m" />
+  <link rel="stylesheet" href="css/lang.css?v=20261203a" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -44,7 +67,7 @@
     <div class="ld-content">
       <p class="ld-word" data-ld-word>Nodo Conecta</p>
       <span class="ld-line"><i></i></span>
-      <p class="ld-tag"><span>Webs hechas a mano</span></p>
+      <p class="ld-tag"><span data-i18n="loader.tag">Webs fetes a mà</span></p>
       <span class="ld-count" data-ld-count>00</span>
     </div>
   </div>
@@ -53,31 +76,38 @@
     <div class="nodo-transition-panel"></div>
   </div>
 
-  <nav id="nodo-nav" aria-label="Navegación principal">
+  <nav id="nodo-nav" data-i18n-aria="nav.aria" aria-label="Navegació principal">
     <a href="index.html" class="nav-logo" aria-label="Nodo Studio">
       <img src="img/nodedos.png" alt="" class="brand-mark" width="32" height="32" />
       <span class="nav-brand-word" id="navBrandWord" aria-live="polite">
         <span class="morph-wrap morph-wrap--nav" id="navMorph">
           <span class="morph-track">
             <span class="morph-item is-active" data-word="Nodo">Nodo</span>
-            <span class="morph-item" data-word="Aumenta">Aumenta</span>
-            <span class="morph-item" data-word="Mejora">Mejora</span>
-            <span class="morph-item" data-word="Conecta">Conecta</span>
-            <span class="morph-item" data-word="Transforma">Transforma</span>
-            <span class="morph-item" data-word="Crece">Crece</span>
+            <span class="morph-item" data-word="Aumenta" data-i18n="morph.aumenta">Augmenta</span>
+            <span class="morph-item" data-word="Mejora" data-i18n="morph.mejora">Millora</span>
+            <span class="morph-item" data-word="Conecta" data-i18n="morph.conecta">Connecta</span>
+            <span class="morph-item" data-word="Transforma" data-i18n="morph.transforma">Transforma</span>
+            <span class="morph-item" data-word="Crece" data-i18n="morph.crece">Creix</span>
           </span>
         </span>
       </span>
     </a>
-    <ul class="nav-links" role="list">
-      <li><a href="work.html">Trabajos</a></li>
-      <li><a href="about.html">Nosotros</a></li>
-      <li><a href="index.html#precios">Precios</a></li>
-      <li><a href="contact.html" class="nav-cta">Hablemos →</a></li>
-    </ul>
-    <button class="nav-burger" aria-label="Menú" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="nav-end">
+      <ul class="nav-links" role="list">
+        <li><a href="work.html" data-i18n="nav.work">Treballs</a></li>
+        <li><a href="about.html" data-i18n="nav.about">Nosaltres</a></li>
+        <li><a href="index.html#precios" data-i18n="nav.prices">Preus</a></li>
+        <li><a href="contact.html" class="nav-cta" data-i18n="nav.cta">En parlem →</a></li>
+      </ul>
+      <div class="lang-switch" role="group" data-i18n-aria="lang.aria" aria-label="Idioma">
+        <a href="index.html?lang=ca" hreflang="ca" lang="ca" data-set-lang="ca" data-barba-prevent aria-label="Català" title="Català">CA</a>
+        <a href="index.html?lang=es" hreflang="es" lang="es" data-set-lang="es" data-barba-prevent aria-label="Castellano" title="Castellano">ES</a>
+        <a href="index.html?lang=en" hreflang="en" lang="en" data-set-lang="en" data-barba-prevent aria-label="English" title="English">EN</a>
+      </div>
+      <button class="nav-burger" data-i18n-aria="nav.menu" aria-label="Menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </nav>
 
   <div data-barba="wrapper">
@@ -88,30 +118,30 @@
         <div class="container hero-e-inner">
 
           <div class="hero-e-copy">
-            
-            <h1 class="hero-e-title" aria-label="Un sistema digital que trabaja para ti, atrae miradas y genera confianza">
-              <span class="hero-title-line">Un sistema digital</span>
+
+            <h1 class="hero-e-title" data-i18n-aria="hero.aria" aria-label="Un sistema digital que treballa per tu, atrau mirades i genera confiança">
+              <span class="hero-title-line" data-i18n="hero.line1">Un sistema digital</span>
               <span class="hero-title-line hero-title-line--shift">
                 <span class="morph-wrap morph-wrap--hero" id="heroTitleMorph">
                   <span class="morph-track">
-                    <span class="morph-item is-active" data-word="que trabaja para ti">que trabaja para ti.</span>
-                    <span class="morph-item" data-word="que atrae miradas">que atrae miradas.</span>
-                    <span class="morph-item" data-word="que genera confianza">que genera confianza.</span>
+                    <span class="morph-item is-active" data-word="que trabaja para ti" data-i18n="hero.m1">que treballa per tu.</span>
+                    <span class="morph-item" data-word="que atrae miradas" data-i18n="hero.m2">que atrau mirades.</span>
+                    <span class="morph-item" data-word="que genera confianza" data-i18n="hero.m3">que genera confiança.</span>
                   </span>
                 </span>
               </span>
             </h1>
 
-            <p class="hero-e-sub">
-              Para dueños de negocio y startups que necesitan captar clientes de calidad y transmitir confianza — sin montar un departamento digital.
+            <p class="hero-e-sub" data-i18n="hero.sub">
+              Per a propietaris de negoci i startups que necessiten captar clients de qualitat i transmetre confiança — sense muntar un departament digital.
             </p>
 
             <div class="hero-e-ctas">
-              <a href="#sistema-reveal" class="btn btn-primary btn-breathe">Ver cómo funciona</a>
-              <a href="contact.html" class="btn btn-outline btn-breathe">¿Encaja en tu negocio? →</a>
+              <a href="#sistema-reveal" class="btn btn-primary btn-breathe" data-i18n="hero.cta1">Veure com funciona</a>
+              <a href="contact.html" class="btn btn-outline btn-breathe" data-i18n="hero.cta2">Encaixa al teu negoci? →</a>
             </div>
 
-            <p class="hero-e-trust">Sin compromiso · Sesión estratégica de 30 min · Respondemos en menos de 24h</p>
+            <p class="hero-e-trust" data-i18n="hero.trust">Sense compromís · Sessió estratègica de 30 min · Responem en menys de 24 h</p>
 
             <div class="hero-e-social">
               <div class="hero-e-avatars" aria-hidden="true">
@@ -124,7 +154,7 @@
                 <img class="hero-avatar" src="img/clientes/sakura.jpg" alt="" width="40" height="40" loading="lazy" title="Sakura Candles" />
                 <img class="hero-avatar" src="img/clientes/cfc.jpg" alt="" width="40" height="40" loading="lazy" title="CFC" />
               </div>
-              <p class="hero-e-social-text"><em>8 negocios</em> ya conectados con quien los busca</p>
+              <p class="hero-e-social-text"><em data-i18n="hero.socialEm">8 negocis</em> <span data-i18n="hero.socialRest">ja connectats amb qui els busca</span></p>
             </div>
           </div>
 
@@ -133,9 +163,9 @@
               <div class="spline-loader" aria-hidden="true"></div>
               <spline-viewer id="hero-spline"
                 url="https://prod.spline.design/413yij0subdFPRs9/scene.splinecode"></spline-viewer>            </div>
-            <div class="spline-switcher" role="group" aria-label="Cambiar modelo 3D">
+            <div class="spline-switcher" role="group" data-i18n-aria="spline.aria" aria-label="Canvia el model 3D">
               <button type="button" class="spline-switch-btn is-active" data-spline-index="0" aria-pressed="true">Nodo</button>
-              <button type="button" class="spline-switch-btn" data-spline-index="1" aria-pressed="false">Abstracto</button>
+              <button type="button" class="spline-switch-btn" data-spline-index="1" aria-pressed="false" data-i18n="spline.abstract">Abstracte</button>
             </div>
           </div>
         </div>
@@ -162,38 +192,38 @@
         <div class="nc-reveal-pin">
           <div class="nc-reveal-grid">
             <div class="nc-reveal-lines">
-              <p class="nc-reveal-line">Un</p>
-              <p class="nc-reveal-line">sistema</p>
-              <p class="nc-reveal-line">digital</p>
-              <p class="nc-reveal-line">que</p>
-              <p class="nc-reveal-line">trabaja</p>
-              <p class="nc-reveal-line">para</p>
-              <p class="nc-reveal-line nc-reveal-line--accent">ti.</p>
+              <p class="nc-reveal-line" data-i18n="rev.1">Un</p>
+              <p class="nc-reveal-line" data-i18n="rev.2">sistema</p>
+              <p class="nc-reveal-line" data-i18n="rev.3">digital</p>
+              <p class="nc-reveal-line" data-i18n="rev.4">que</p>
+              <p class="nc-reveal-line" data-i18n="rev.5">treballa</p>
+              <p class="nc-reveal-line" data-i18n="rev.6">per</p>
+              <p class="nc-reveal-line nc-reveal-line--accent" data-i18n="rev.7">tu.</p>
             </div>
 
             <div class="nc-stage" aria-hidden="true">
               <div class="nc-stage-deck">
-                <figure class="nc-shot" data-name="La Chiquitana" data-tag="Panadería · +30k en Google">
+                <figure class="nc-shot" data-name="La Chiquitana" data-tag="Fleca · +30k a Google" data-i18n-tag="tag.chiqui">
                   <div class="nc-shot-bar"><i></i><i></i><i></i><span>lachiquitana.com</span></div>
                   <img src="img/reveal/chiquitana.jpg" alt="" loading="lazy" width="722" height="822" />
                 </figure>
-                <figure class="nc-shot" data-name="Clínica Hitachi" data-tag="Dental · L'Hospitalet">
+                <figure class="nc-shot" data-name="Clínica Hitachi" data-tag="Dental · L'Hospitalet" data-i18n-tag="tag.hitachi">
                   <div class="nc-shot-bar"><i></i><i></i><i></i><span>clinicadentalhitachi.com</span></div>
                   <img src="img/reveal/hitachi.webp" alt="" loading="lazy" width="1667" height="982" />
                 </figure>
-                <figure class="nc-shot" data-name="Javi Pato Tattoo" data-tag="Tattoo · Realismo">
+                <figure class="nc-shot" data-name="Javi Pato Tattoo" data-tag="Tattoo · Realisme" data-i18n-tag="tag.javi">
                   <div class="nc-shot-bar"><i></i><i></i><i></i><span>javipato-tattoo</span></div>
                   <img src="img/reveal/javipato.jpg" alt="" loading="lazy" width="722" height="822" />
                 </figure>
-                <figure class="nc-shot" data-name="BetterWLPRS" data-tag="Galería · Gaming">
+                <figure class="nc-shot" data-name="BetterWLPRS" data-tag="Galeria · Gaming" data-i18n-tag="tag.better">
                   <div class="nc-shot-bar"><i></i><i></i><i></i><span>betterwlprs</span></div>
                   <img src="img/reveal/betterwlprs.jpg" alt="" loading="lazy" width="722" height="822" />
                 </figure>
-                <figure class="nc-shot" data-name="Aprendalia" data-tag="Producto · Educación">
+                <figure class="nc-shot" data-name="Aprendalia" data-tag="Producte · Educació" data-i18n-tag="tag.apr">
                   <div class="nc-shot-bar"><i></i><i></i><i></i><span>aprendalia</span></div>
                   <img src="img/reveal/aprendalia.jpg" alt="" loading="lazy" width="722" height="822" />
                 </figure>
-                <figure class="nc-shot" data-name="Entorno" data-tag="Producto · Naturaleza local">
+                <figure class="nc-shot" data-name="Entorno" data-tag="Producte · Natura local" data-i18n-tag="tag.ent">
                   <div class="nc-shot-bar"><i></i><i></i><i></i><span>nodo-entorno</span></div>
                   <img src="img/reveal/entorno.jpg" alt="" loading="lazy" width="722" height="822" />
                 </figure>
@@ -201,7 +231,7 @@
               <div class="nc-stage-meta">
                 <span class="nc-stage-count"><b>01</b> / 06</span>
                 <span class="nc-stage-name">La Chiquitana</span>
-                <span class="nc-stage-tag">Panadería · +30k en Google</span>
+                <span class="nc-stage-tag" data-i18n="tag.chiqui">Fleca · +30k a Google</span>
               </div>
             </div>
           </div>
@@ -211,12 +241,12 @@
       <section class="nc-search" id="resultados">
         <div class="container nc-search-grid">
           <div class="nc-search-copy will-slide">
-            <span class="badge"><span class="nc-live-dot"></span> Ahora mismo</span>
-            <h2 class="t-headline">Mientras lees esto, alguien busca <span class="tg">lo que ofreces.</span></h2>
-            <p class="t-body">La pregunta no es si necesitas una web. Es si te encuentra <em>a ti</em>… o a tu competencia.</p>
+            <span class="badge"><span class="nc-live-dot"></span> <span data-i18n="search.now">Ara mateix</span></span>
+            <h2 class="t-headline" data-i18n-html="search.h">Mentre llegeixes això, algú busca <span class="tg">el que ofereixes.</span></h2>
+            <p class="t-body" data-i18n-html="search.q">La pregunta no és si necessites una web. És si et troba <em>a tu</em>… o a la competència.</p>
             <div class="nc-search-proof">
-              <strong>+30.000</strong>
-              <span>veces han encontrado <a href="https://lachiquitana.com" target="_blank" rel="noopener">La Chiquitana</a> en Google en ~2 años. Sin anuncios.</span>
+              <strong data-i18n="search.stat">+30.000</strong>
+              <span data-i18n-html="search.proof">vegades han trobat <a href="https://lachiquitana.com" target="_blank" rel="noopener">La Chiquitana</a> a Google en ~2 anys. Sense anuncis.</span>
             </div>
           </div>
 
@@ -226,7 +256,7 @@
               <span class="nc-search-query"></span><span class="nc-search-caret"></span>
             </div>
             <ol class="nc-search-results"></ol>
-            <p class="nc-search-foot">Búsquedas reales · Webs hechas por Nodo</p>
+            <p class="nc-search-foot" data-i18n="search.foot">Cerques reals · Webs fetes per Nodo</p>
           </div>
         </div>
       </section>
@@ -235,34 +265,34 @@
         <div class="nc-net-pin">
           <div class="container nc-net-head">
             <p class="nc-net-kicker">Nodo <em>Conecta</em></p>
-            <h2 class="t-headline">Todo lo que tu negocio necesita, <span class="tg">conectado.</span></h2>
+            <h2 class="t-headline" data-i18n-html="net.h">Tot el que el teu negoci necessita, <span class="tg">connectat.</span></h2>
           </div>
           <div class="nc-net-map">
             <svg class="nc-net-svg" aria-hidden="true"></svg>
             <div class="nc-net-core">
               <img src="img/nodedos.png" alt="" width="40" height="40" />
-              <strong>Tu negocio</strong>
-              <span class="nc-net-count"><b>0</b>/8 conexiones</span>
+              <strong data-i18n="net.core">El teu negoci</strong>
+              <span class="nc-net-count"><b>0</b><span data-i18n="net.count">/8 connexions</span></span>
             </div>
-            <div class="nc-net-node" style="--x:12%;--y:22%;--mx:24%;--my:9%">Diseño web a mano</div>
-            <div class="nc-net-node" style="--x:36%;--y:8%;--mx:76%;--my:9%">Branding</div>
-            <div class="nc-net-node" style="--x:64%;--y:8%;--mx:24%;--my:28%">SEO local</div>
-            <div class="nc-net-node" style="--x:88%;--y:22%;--mx:76%;--my:28%">Google Business</div>
-            <div class="nc-net-node" style="--x:88%;--y:78%;--mx:24%;--my:72%">Google &amp; Meta Ads</div>
-            <div class="nc-net-node" style="--x:64%;--y:92%;--mx:76%;--my:72%">Motion · GSAP</div>
-            <div class="nc-net-node" style="--x:36%;--y:92%;--mx:24%;--my:91%">3D · Spline</div>
-            <div class="nc-net-node" style="--x:12%;--y:78%;--mx:76%;--my:91%">Copy que vende</div>
+            <div class="nc-net-node" style="--x:12%;--y:22%;--mx:24%;--my:9%" data-i18n="net.n1">Disseny web a mà</div>
+            <div class="nc-net-node" style="--x:36%;--y:8%;--mx:76%;--my:9%" data-i18n="net.n2">Branding</div>
+            <div class="nc-net-node" style="--x:64%;--y:8%;--mx:24%;--my:28%" data-i18n="net.n3">SEO local</div>
+            <div class="nc-net-node" style="--x:88%;--y:22%;--mx:76%;--my:28%" data-i18n="net.n4">Google Business</div>
+            <div class="nc-net-node" style="--x:88%;--y:78%;--mx:24%;--my:72%" data-i18n="net.n5">Google &amp; Meta Ads</div>
+            <div class="nc-net-node" style="--x:64%;--y:92%;--mx:76%;--my:72%" data-i18n="net.n6">Motion · GSAP</div>
+            <div class="nc-net-node" style="--x:36%;--y:92%;--mx:24%;--my:91%" data-i18n="net.n7">3D · Spline</div>
+            <div class="nc-net-node" style="--x:12%;--y:78%;--mx:76%;--my:91%" data-i18n="net.n8">Text que ven</div>
           </div>
-          <p class="nc-net-foot">Un solo estudio. Sin intermediarios. <a href="#servicios">Así trabajamos ↓</a></p>
+          <p class="nc-net-foot"><span data-i18n="net.foot">Un sol estudi. Sense intermediaris.</span> <a href="#servicios" data-i18n="net.footLink">Així treballem ↓</a></p>
         </div>
       </section>
 
       <section class="section sistema-scroll" id="servicios">
         <div class="container">
           <div class="sistema-scroll-header">
-            <span class="badge">Sistema Nodo</span>
-            <h2 class="t-headline">Cuatro pilares.<br><span class="tg">Un solo sistema.</span></h2>
-            <p class="t-body">Cada capa trabaja para que tu negocio capte clientes y transmita confianza.</p>
+            <span class="badge" data-i18n="sys.badge">Sistema Nodo</span>
+            <h2 class="t-headline" data-i18n-html="sys.h">Quatre pilars.<br><span class="tg">Un sol sistema.</span></h2>
+            <p class="t-body" data-i18n="sys.lead">Cada capa treballa perquè el teu negoci capti clients i transmeti confiança.</p>
           </div>
         </div>
 
@@ -272,16 +302,16 @@
               <div class="sistema-scroll-visual">
                 <div class="sistema-visual-rail">
                   <figure class="sistema-visual-slide is-active" data-service="web">
-                    <img src="img/reveal/aprendalia.jpg" alt="Web Development — caso Aprendalia" loading="lazy" />
+                    <img src="img/reveal/aprendalia.jpg" alt="Desenvolupament web — cas Aprendalia" data-i18n-alt="sys.alt.web" loading="lazy" />
                   </figure>
                   <figure class="sistema-visual-slide" data-service="branding">
-                    <img src="img/reveal/chiquitana.jpg" alt="Branding — La Chiquitana" loading="lazy" />
+                    <img src="img/reveal/chiquitana.jpg" alt="Branding — La Chiquitana" data-i18n-alt="sys.alt.brand" loading="lazy" />
                   </figure>
                   <figure class="sistema-visual-slide" data-service="ads">
-                    <img src="img/chiquitana-gsc.png" alt="Google & Meta Ads — métricas Search Console" loading="lazy" />
+                    <img src="img/chiquitana-gsc.png" alt="Google &amp; Meta Ads — mètriques de Search Console" data-i18n-alt="sys.alt.ads" loading="lazy" />
                   </figure>
                   <figure class="sistema-visual-slide" data-service="3d">
-                    <img src="img/services-3d.webp" alt="3D & WebGL — Spline" loading="lazy" />
+                    <img src="img/services-3d.webp" alt="3D i WebGL — Spline" data-i18n-alt="sys.alt.3d" loading="lazy" />
                   </figure>
                 </div>
                 <div class="sistema-visual-metric" aria-live="polite">
@@ -302,9 +332,9 @@
                 <div class="sistema-step-inner">
                   <span class="sistema-step-num">01</span>
                   <div class="sistema-step-copy">
-                    <h3>Web Development</h3>
-                    <p>Plataformas ultrarrápidas con motion design de agencia internacional.</p>
-                    <a href="work.html" class="sistema-step-link">Ver casos →</a>
+                    <h3 data-i18n="sys.web.h">Desenvolupament web</h3>
+                    <p data-i18n="sys.web.p">Plataformes ultraràpides amb motion design d'agència internacional.</p>
+                    <a href="work.html" class="sistema-step-link" data-i18n="sys.web.link">Veure casos →</a>
                   </div>
                 </div>
                 <figure class="sistema-step-media">
@@ -316,9 +346,9 @@
                 <div class="sistema-step-inner">
                   <span class="sistema-step-num">02</span>
                   <div class="sistema-step-copy">
-                    <h3>Branding</h3>
-                    <p>Identidad visual que proyecta autoridad y coherencia en cada touchpoint.</p>
-                    <a href="about.html" class="sistema-step-link">Cómo trabajamos →</a>
+                    <h3 data-i18n="sys.brand.h">Branding</h3>
+                    <p data-i18n="sys.brand.p">Identitat visual que projecta autoritat i coherència a cada punt de contacte.</p>
+                    <a href="about.html" class="sistema-step-link" data-i18n="sys.brand.link">Com treballem →</a>
                   </div>
                 </div>
                 <figure class="sistema-step-media">
@@ -330,9 +360,9 @@
                 <div class="sistema-step-inner">
                   <span class="sistema-step-num">03</span>
                   <div class="sistema-step-copy">
-                    <h3>Google & Meta Ads</h3>
-                    <p>Captación medida. Cada euro optimizado para generar negocio real.</p>
-                    <a href="contact.html" class="sistema-step-link">Hablemos →</a>
+                    <h3 data-i18n="sys.ads.h">Google &amp; Meta Ads</h3>
+                    <p data-i18n="sys.ads.p">Captació mesurada. Cada euro optimitzat per generar negoci real.</p>
+                    <a href="contact.html" class="sistema-step-link" data-i18n="sys.ads.link">En parlem →</a>
                   </div>
                 </div>
                 <figure class="sistema-step-media">
@@ -344,9 +374,9 @@
                 <div class="sistema-step-inner">
                   <span class="sistema-step-num">04</span>
                   <div class="sistema-step-copy">
-                    <h3>3D & WebGL</h3>
-                    <p>Experiencias inmersivas que elevan la percepción de marca al instante.</p>
-                    <a href="work.html" class="sistema-step-link">Ver experiencias →</a>
+                    <h3 data-i18n="sys.3d.h">3D i WebGL</h3>
+                    <p data-i18n="sys.3d.p">Experiències immersives que eleven la percepció de marca a l'instant.</p>
+                    <a href="work.html" class="sistema-step-link" data-i18n="sys.3d.link">Veure experiències →</a>
                   </div>
                 </div>
                 <figure class="sistema-step-media">
@@ -361,8 +391,8 @@
       <section class="section nc-voices" id="testimonios" data-voices>
         <div class="container">
           <div class="nc-voices-top">
-            <p class="nc-voices-kicker"><span class="nc-live-dot"></span> Voces conectadas</p>
-            <div class="nc-voices-tabs" role="tablist" aria-label="Testimonios">
+            <p class="nc-voices-kicker"><span class="nc-live-dot"></span> <span data-i18n="voices.kicker">Veus connectades</span></p>
+            <div class="nc-voices-tabs" role="tablist" data-i18n-aria="voices.tabsAria" aria-label="Testimonis">
               <button type="button" class="nc-voices-tab is-active" role="tab" aria-selected="true" data-voice-tab="0"><b>01</b> Clínica Hitachi<i></i></button>
               <button type="button" class="nc-voices-tab" role="tab" aria-selected="false" data-voice-tab="1"><b>02</b> La Chiquitana<i></i></button>
             </div>
@@ -372,12 +402,12 @@
             <div class="nc-voices-quotes">
               <span class="nc-voices-mark" aria-hidden="true">“</span>
               <blockquote class="nc-voice is-active" data-voice="0">
-                <p>Desde que empezamos con Nodo, nuestras llamadas <em>se triplicaron.</em> La web y las campañas trabajan juntas.</p>
-                <footer><strong>Dra. Hitachi</strong><span>Clínica dental · L'Hospitalet</span></footer>
+                <p data-i18n-html="quote1">Des que vam començar amb Nodo, les nostres trucades <em>s'han triplicat.</em> La web i les campanyes treballen juntes.</p>
+                <footer><strong>Dra. Hitachi</strong><span data-i18n="voices.role1">Clínica dental · L'Hospitalet</span></footer>
               </blockquote>
               <blockquote class="nc-voice" data-voice="1" aria-hidden="true">
-                <p>No tenía web. Ahora quien busca La Chiquitana en Google <em>la encuentra.</em></p>
-                <footer><strong>Silvana</strong><span>La Chiquitana · e-commerce</span></footer>
+                <p data-i18n-html="quote2">No tenia web. Ara qui busca La Chiquitana a Google <em>la troba.</em></p>
+                <footer><strong>Silvana</strong><span data-i18n="voices.role2">La Chiquitana · e-commerce</span></footer>
               </blockquote>
             </div>
 
@@ -388,20 +418,20 @@
               <figure class="nc-voices-browser">
                 <div class="np-browser-bar"><i></i><i></i><i></i><span data-voice-url>clinicadentalhitachi.com</span></div>
                 <div class="nc-voices-shots">
-                  <img class="is-active" data-voice-shot="0" src="img/reveal/hitachi.webp" alt="Web de Clínica Hitachi hecha por Nodo" width="1667" height="982" />
-                  <img data-voice-shot="1" src="img/reveal/chiquitana.jpg" alt="Web de La Chiquitana hecha por Nodo" width="722" height="822" loading="lazy" />
+                  <img class="is-active" data-voice-shot="0" src="img/reveal/hitachi.webp" alt="Web de Clínica Hitachi feta per Nodo" data-i18n-alt="voices.alt1" width="1667" height="982" />
+                  <img data-voice-shot="1" src="img/reveal/chiquitana.jpg" alt="Web de La Chiquitana feta per Nodo" data-i18n-alt="voices.alt2" width="722" height="822" loading="lazy" />
                 </div>
               </figure>
               <div class="nc-voices-sticker" aria-live="polite">
                 <strong data-voice-metric>×3</strong>
-                <span data-voice-label>llamadas al mes</span>
+                <span data-voice-label data-i18n="voices.m1">trucades al mes</span>
               </div>
             </div>
           </div>
 
           <div class="nc-voices-foot">
-            <a href="work.html" class="nc-voices-more">Ver los 9 casos <span>→</span></a>
-            <a href="https://wa.me/34622494800?text=Hola%20Nodo%2C%20quiero%20que%20mi%20web%20tambi%C3%A9n%20funcione%20as%C3%AD." class="nc-voices-more nc-voices-more--wa" target="_blank" rel="noopener">Quiero ser el próximo <span>→</span></a>
+            <a href="work.html" class="nc-voices-more"><span data-i18n="voices.more">Veure els 9 casos</span> <span>→</span></a>
+            <a href="https://wa.me/34622494800?text=Hola%20Nodo%2C%20vull%20que%20la%20meva%20web%20tamb%C3%A9%20funcioni%20aix%C3%AD." class="nc-voices-more nc-voices-more--wa" data-i18n-href="wa.voice" target="_blank" rel="noopener"><span data-i18n="voices.next">Vull ser el proper</span> <span>→</span></a>
           </div>
         </div>
       </section>
@@ -409,27 +439,27 @@
       <section class="section" id="precios">
         <div class="container">
           <div class="section-header will-slide">
-            <span class="badge">Inversión</span>
-            <h2 class="t-headline">Claro desde el <span class="tg">primer</span> mensaje</h2>
-            <p class="t-body">Código a mano. Mitad al empezar. El pack concreto lo cerramos en 30 min según tu negocio.</p>
+            <span class="badge" data-i18n="price.badge">Inversió</span>
+            <h2 class="t-headline" data-i18n-html="price.h">Clar des del <span class="tg">primer</span> missatge</h2>
+            <p class="t-body" data-i18n="price.lead">Codi a mà. La meitat en començar. El pack concret el tanquem en 30 min segons el teu negoci.</p>
           </div>
           <div class="pricing-grid" data-stagger="0.1">
             <article class="pricing-card featured will-slide">
-              <div class="pricing-tag">Entrada</div>
-              <div class="pricing-name">Pack web</div>
+              <div class="pricing-tag" data-i18n="price.tag">Entrada</div>
+              <div class="pricing-name" data-i18n="price.webName">Pack web</div>
               <div class="pricing-price">
                 <span class="pricing-currency">€</span>
                 <span class="pricing-amount">1.500</span>
               </div>
-              <p class="pricing-desc">1–3 páginas hechas a mano. Rápida en móvil. Mitad adelanto.</p>
+              <p class="pricing-desc" data-i18n="price.webDesc">1–3 pàgines fetes a mà. Ràpida al mòbil. Meitat per avançat.</p>
               <div class="pricing-divider"></div>
               <ul class="pricing-features">
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Sin WordPress / plantillas / IA</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Diseño + código a medida</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Responsive + SEO base</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> ~2 semanas</li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.web.f1">Sense WordPress / plantilles / IA</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.web.f2">Disseny + codi a mida</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.web.f3">Responsive + SEO de base</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.web.f4">~2 setmanes</span></li>
               </ul>
-              <a href="contact.html" class="btn btn-primary pricing-btn">Hablemos →</a>
+              <a href="contact.html" class="btn btn-primary pricing-btn" data-i18n="price.talk">En parlem →</a>
             </article>
             <article class="pricing-card will-slide">
               <div class="pricing-name">Full Nodo</div>
@@ -437,47 +467,47 @@
                 <span class="pricing-currency">€</span>
                 <span class="pricing-amount">3.500</span>
               </div>
-              <p class="pricing-desc">El nivel completo: más páginas, GSAP y Barba/PJAX.</p>
+              <p class="pricing-desc" data-i18n="price.fullDesc">El nivell complet: més pàgines, GSAP i Barba/PJAX.</p>
               <div class="pricing-divider"></div>
               <ul class="pricing-features">
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Motion + transiciones</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Experiencia de marca</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> En llamada, no en frío</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> A medida</li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.full.f1">Motion + transicions</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.full.f2">Experiència de marca</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.full.f3">En trucada, no en fred</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.full.f4">A mida</span></li>
               </ul>
-              <a href="contact.html" class="btn btn-outline pricing-btn">Hablemos →</a>
+              <a href="contact.html" class="btn btn-outline pricing-btn" data-i18n="price.talk">En parlem →</a>
             </article>
             <article class="pricing-card will-slide" style="opacity:.92">
-              <div class="pricing-name">Sesión</div>
+              <div class="pricing-name" data-i18n="price.session">Sessió</div>
               <div class="pricing-price">
                 <span class="pricing-amount" style="font-size:2.4rem">30</span>
                 <span class="pricing-period">min</span>
               </div>
-              <p class="pricing-desc">Sin compromiso. Miramos tu caso y te decimos si encaja.</p>
+              <p class="pricing-desc" data-i18n="price.sessionDesc">Sense compromís. Mirem el teu cas i et diem si encaixa.</p>
               <div class="pricing-divider"></div>
               <ul class="pricing-features">
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Revisamos tu web / idea</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Te decimos qué pack encaja</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Sin compromiso</li>
-                <li class="pricing-feature"><span class="pricing-check">✦</span> Respuesta en 24h</li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.session.f1">Revisem la teva web / idea</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.session.f2">Et diem quin pack encaixa</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.session.f3">Sense compromís</span></li>
+                <li class="pricing-feature"><span class="pricing-check">✦</span> <span data-i18n="price.session.f4">Resposta en 24 h</span></li>
               </ul>
-              <a href="contact.html" class="btn btn-outline pricing-btn">Agendar →</a>
+              <a href="contact.html" class="btn btn-outline pricing-btn" data-i18n="price.book">Concertar →</a>
             </article>
           </div>
 
           <div class="nc-roi will-slide" data-roi>
             <div class="nc-roi-copy">
-              <p class="nc-roi-kicker"><span class="nc-live-dot"></span> ¿Cuándo se paga sola?</p>
-              <label class="nc-roi-label" for="roi-range">Lo que te deja un cliente nuevo</label>
+              <p class="nc-roi-kicker"><span class="nc-live-dot"></span> <span data-i18n="roi.kicker">Quan es paga sola?</span></p>
+              <label class="nc-roi-label" for="roi-range" data-i18n="roi.label">El que et deixa un client nou</label>
               <output class="nc-roi-value" for="roi-range" data-roi-value>150 €</output>
               <input id="roi-range" class="nc-roi-range" type="range" min="20" max="1000" step="10" value="150" />
-              <p class="nc-roi-result">El Pack web se paga con <strong data-roi-n>10</strong> <span data-roi-word>clientes</span>. A partir de ahí, todo lo que llegue es tuyo.</p>
+              <p class="nc-roi-result"><span data-i18n="roi.before">El Pack web es paga amb</span> <strong data-roi-n>10</strong> <span data-roi-word>clients</span><span data-i18n="roi.after">. A partir d'aquí, tot el que arribi és teu.</span></p>
             </div>
             <div class="nc-roi-dots" data-roi-dots aria-hidden="true"></div>
           </div>
 
           <p class="section-more will-slide">
-            <a href="about.html" class="btn btn-outline btn-sm">Más detalle en Nosotros →</a>
+            <a href="about.html" class="btn btn-outline btn-sm" data-i18n="price.more">Més detall a Nosaltres →</a>
           </p>
         </div>
       </section>
@@ -485,17 +515,17 @@
       <footer class="nc-foot" id="contacto-final">
         <div class="nc-foot-join" aria-label="Nodo Conecta">
           <div class="nc-foot-join-pin">
-            <p class="nc-foot-join-kicker">Hecho a mano <span>·</span> hilo a hilo</p>
+            <p class="nc-foot-join-kicker" data-i18n-html="join.kicker">Fet a mà <span>·</span> fil a fil</p>
             <div class="nc-foot-join-row">
-              <span class="nc-foot-word nc-foot-word--a">Nodo<small>tu negocio</small></span>
+              <span class="nc-foot-word nc-foot-word--a">Nodo<small data-i18n="join.a">el teu negoci</small></span>
               <span class="nc-foot-link" aria-hidden="true"><b class="nc-foot-dot"></b></span>
-              <span class="nc-foot-word nc-foot-word--b">Conecta<small>quien lo busca</small></span>
+              <span class="nc-foot-word nc-foot-word--b" data-i18n-text="join.verb">Connecta<small data-i18n="join.b">qui el busca</small></span>
             </div>
             <svg class="nc-foot-thread" aria-hidden="true">
               <path class="nc-foot-thread-shadow" />
               <path class="nc-foot-thread-stitch" />
             </svg>
-            <p class="nc-foot-join-hint" aria-hidden="true"><span class="nc-hint-mouse">Pasa el cursor por el hilo</span><span class="nc-hint-touch">Toca el hilo</span></p>
+            <p class="nc-foot-join-hint" aria-hidden="true"><span class="nc-hint-mouse" data-i18n="join.mouse">Passa el cursor pel fil</span><span class="nc-hint-touch" data-i18n="join.touch">Toca el fil</span></p>
           </div>
         </div>
 
@@ -503,11 +533,11 @@
           <div class="nc-foot-cta">
             <p class="nc-foot-status">
               <span class="nc-live-dot"></span>
-              Disponibles · <span data-clock data-timezone="Europe/Madrid"><span data-clock-time>--:--</span></span> en Barcelona
+              <span data-i18n="foot.available">Disponibles</span> · <span data-clock data-timezone="Europe/Madrid"><span data-clock-time>--:--</span></span> <span data-i18n="foot.city">a Barcelona</span>
             </p>
-            <h2 class="nc-foot-title">¿Conectamos tu negocio con <em>quien lo busca</em>?</h2>
+            <h2 class="nc-foot-title" data-i18n-html="foot.h">Connectem el teu negoci amb <em>qui el busca</em>?</h2>
             <div class="nc-foot-actions">
-              <a class="nc-foot-btn nc-foot-btn--wa magnetic" href="https://wa.me/34622494800?text=Hola%20Nodo%2C%20quiero%20una%20web%20que%20conecte%20mi%20negocio." target="_blank" rel="noopener">
+              <a class="nc-foot-btn nc-foot-btn--wa magnetic" data-i18n-href="wa.foot" href="https://wa.me/34622494800?text=Hola%20Nodo%2C%20vull%20una%20web%20que%20connecti%20el%20meu%20negoci." target="_blank" rel="noopener">
                 <small>WhatsApp</small>
                 <span>+34 622 494 800</span>
               </a>
@@ -516,22 +546,22 @@
                 <span>nodoagenciadigital@hotmail.com</span>
               </a>
             </div>
-            <p class="nc-foot-note">30 min · Sin compromiso · Respondemos en 24h</p>
+            <p class="nc-foot-note" data-i18n="foot.note">30 min · Sense compromís · Responem en 24 h</p>
           </div>
 
-          <nav class="nc-foot-links" aria-label="Pie de página">
-            <a href="work.html">Trabajos</a>
-            <a href="about.html">Nosotros</a>
-            <a href="#precios">Precios</a>
-            <a href="contact.html">Contacto</a>
+          <nav class="nc-foot-links" data-i18n-aria="foot.nav" aria-label="Peu de pàgina">
+            <a href="work.html" data-i18n="foot.work">Treballs</a>
+            <a href="about.html" data-i18n="foot.about">Nosaltres</a>
+            <a href="#precios" data-i18n="foot.prices">Preus</a>
+            <a href="contact.html" data-i18n="foot.contact">Contacte</a>
             <a href="https://wa.me/34622494800" target="_blank" rel="noopener">WhatsApp</a>
           </nav>
-          <p class="nc-foot-where">L'Hospitalet de Llobregat · Barcelona · USA · Lun–Vie 9:00–20:00</p>
+          <p class="nc-foot-where" data-i18n="foot.where">L'Hospitalet de Llobregat · Barcelona · USA · Dl–Dv 9:00–20:00</p>
 
           <div class="nc-foot-bottom">
             <img src="img/nodedos.png" alt="" width="28" height="28" />
-            <p>© 2026 <em>Nodo</em> · Hecho a mano en L'Hospitalet</p>
-            <button type="button" class="nc-top magnetic" aria-label="Volver arriba">
+            <p>© 2026 <em>Nodo</em> · <span data-i18n="foot.made">Fet a mà a L'Hospitalet</span></p>
+            <button type="button" class="nc-top magnetic" data-i18n-aria="foot.top" aria-label="Torna a dalt">
               <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="nc-top-track" cx="22" cy="22" r="20"/><circle class="nc-top-ring" cx="22" cy="22" r="20" pathLength="1"/></svg>
               <span>↑</span>
             </button>
@@ -542,6 +572,7 @@
     </main>
   </div>
 
-  <script src="js/main.js?v=20260929m"></script>
+  <script src="js/home-i18n.js?v=20261203a"></script>
+  <script src="js/main.js?v=20261203a"></script>
 </body>
 </html>

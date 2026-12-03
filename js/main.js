@@ -1251,10 +1251,11 @@ const ScrollFX = (() => {
 /* ═══════════════════════════════════════════════════
    MARQUEE — loop infinito + reverse al scroll (Hayler-style)
 ═══════════════════════════════════════════════════ */
-const NC_VOICES = [
+const NC_VOICES_ES = [
   { url: 'clinicadentalhitachi.com', metric: '×3', label: 'llamadas al mes' },
   { url: 'lachiquitana.com', metric: '+30.000', label: 'impresiones en Google' },
 ];
+const NC_VOICES = window.NODO_I18N?.voices || NC_VOICES_ES;
 
 function initNcVoices(root) {
   const section = root.querySelector('[data-voices]');
@@ -1401,7 +1402,7 @@ function initNcVisit(root) {
     body.prepend(block);
   }
   const timeEl = block.querySelector('.nc-visit-time');
-  const fmtFull = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const fmtFull = new Intl.DateTimeFormat(window.NODO_I18N?.locale || 'es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
   timeEl.innerHTML = '';
   const boxes = [];
@@ -1448,21 +1449,27 @@ const NcReach = (() => {
     if (el || document.querySelector('.nc-reach')) return;
     el = document.createElement('div');
     el.className = 'nc-reach';
+    const reach = window.NODO_I18N?.reach || {
+      wa: 'https://wa.me/34622494800?text=Hola%20Nodo%2C%20he%20visto%20vuestra%20web%20y%20quiero%20la%20m%C3%ADa.',
+      waSmall: 'Te responde quien hará tu web',
+      call: 'Llamar',
+      talk: '¿Hablamos?',
+    };
     el.innerHTML = `
       <div class="nc-reach-menu" id="nc-reach-menu">
-        <a href="https://wa.me/34622494800?text=Hola%20Nodo%2C%20he%20visto%20vuestra%20web%20y%20quiero%20la%20m%C3%ADa." target="_blank" rel="noopener">
+        <a href="${reach.wa}" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.8-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.2 1.3Z"/></svg>
-          <span>WhatsApp<small>Te responde quien hará tu web</small></span>
+          <span>WhatsApp<small>${reach.waSmall}</small></span>
         </a>
         <a href="tel:+34622494800">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg>
-          <span>Llamar<small>+34 622 494 800</small></span>
+          <span>${reach.call}<small>+34 622 494 800</small></span>
         </a>
       </div>
       <button type="button" class="nc-reach-toggle" aria-expanded="false" aria-controls="nc-reach-menu">
         <img src="img/nodedos.png" alt="" width="26" height="26" />
         <span class="nc-live-dot"></span>
-        <em>¿Hablamos?</em>
+        <em>${reach.talk}</em>
         <b aria-hidden="true">+</b>
       </button>`;
     document.body.appendChild(el);
@@ -1695,7 +1702,7 @@ function initNodoConecta(root) {
 }
 
 /* ─── Buscador en vivo: la web de Nodo sube al #1 ─── */
-const NC_SEARCHES = [
+const NC_SEARCHES_ES = [
   {
     q: 'panadería boliviana barcelona',
     title: 'La Chiquitana — Panadería boliviana artesana',
@@ -1718,6 +1725,7 @@ const NC_SEARCHES = [
     icon: 'img/clientes/javipato.png',
   },
 ];
+const NC_SEARCHES = window.NODO_I18N?.searches || NC_SEARCHES_ES;
 
 let ncSearchState = null;
 
@@ -1745,7 +1753,7 @@ function initNcSearch(root) {
           <strong class="nc-res-title">${s.title}</strong>
           <span class="nc-res-desc">${s.desc}</span>
         </div>
-        <em class="nc-res-badge">Hecha por Nodo</em>
+        <em class="nc-res-badge">${window.NODO_I18N?.madeBy || 'Hecha por Nodo'}</em>
       </li>`;
     return [...list.children];
   };
@@ -2029,7 +2037,7 @@ function initNcFooter(root) {
   const timeEls = [...root.querySelectorAll('[data-clock] [data-clock-time]')];
   if (timeEls.length) {
     if (nodoClockTimer) clearInterval(nodoClockTimer);
-    const fmt = new Intl.DateTimeFormat('es-ES', {
+    const fmt = new Intl.DateTimeFormat(window.NODO_I18N?.locale || 'es-ES', {
       timeZone: 'Europe/Madrid',
       hour: '2-digit',
       minute: '2-digit',
@@ -2070,9 +2078,10 @@ function initNcRoi(root) {
   function update(animate) {
     const v = Number(range.value);
     const n = Math.ceil(PACK / v);
-    valueEl.textContent = `${v.toLocaleString('es-ES')} €`;
+    const roiWords = window.NODO_I18N?.roi || { one: 'cliente', many: 'clientes' };
+    valueEl.textContent = `${v.toLocaleString(window.NODO_I18N?.locale || 'es-ES')} €`;
     range.style.setProperty('--fill', `${((v - range.min) / (range.max - range.min)) * 100}%`);
-    wordEl.textContent = n === 1 ? 'cliente' : 'clientes';
+    wordEl.textContent = n === 1 ? roiWords.one : roiWords.many;
     gsap.to(counter, {
       n,
       duration: animate ? 0.5 : 0,
@@ -2551,7 +2560,7 @@ function initSistemaShowcase(root) {
     const m = SISTEMA_METRICS[id];
     if (!m || !metricVal || !metricLbl) return;
     metricVal.textContent = m.val;
-    metricLbl.textContent = m.lbl;
+    metricLbl.textContent = window.NODO_I18N?.metrics?.[id] || m.lbl;
   }
 
   function setProgress(index) {
