@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<!-- Idioma de entrada: catalán. Conmutador CA · ES · EN. -->
-<html lang="ca">
+<!-- Idioma predeterminado: castellano. Conmutador ES · CA · EN. -->
+<html lang="es">
 <head>
   <script>
     (function () {
-      var langs = ['ca', 'es', 'en'];
+      var langs = ['es', 'ca', 'en'];
       var q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
       var saved = null;
       try { saved = localStorage.getItem('nodo-lang'); } catch (e) {}
-      var lang = langs.indexOf(q) >= 0 ? q : (langs.indexOf(saved) >= 0 ? saved : 'ca');
+      var lang = langs.indexOf(q) >= 0 ? q : (langs.indexOf(saved) >= 0 ? saved : 'es');
       document.documentElement.lang = lang === 'en' ? 'en' : lang;
       document.documentElement.dataset.lang = lang;
       window.NODO_LANG = lang;
@@ -100,8 +100,8 @@
         <li><a href="contact.html" class="nav-cta" data-i18n="nav.cta">En parlem →</a></li>
       </ul>
       <div class="lang-switch" role="group" data-i18n-aria="lang.aria" aria-label="Idioma">
-        <a href="index.html?lang=ca" hreflang="ca" lang="ca" data-set-lang="ca" data-barba-prevent aria-label="Català" title="Català">CA</a>
         <a href="index.html?lang=es" hreflang="es" lang="es" data-set-lang="es" data-barba-prevent aria-label="Castellano" title="Castellano">ES</a>
+        <a href="index.html?lang=ca" hreflang="ca" lang="ca" data-set-lang="ca" data-barba-prevent aria-label="Català" title="Català">CA</a>
         <a href="index.html?lang=en" hreflang="en" lang="en" data-set-lang="en" data-barba-prevent aria-label="English" title="English">EN</a>
       </div>
       <button class="nav-burger" data-i18n-aria="nav.menu" aria-label="Menú" aria-expanded="false">
@@ -119,8 +119,8 @@
 
           <div class="hero-e-copy">
 
-            <h1 class="hero-e-title" data-i18n-aria="hero.aria" aria-label="Un sistema digital que treballa per tu, atrau mirades i genera confiança">
-              <span class="hero-title-line" data-i18n="hero.line1">Un sistema digital</span>
+            <h1 class="hero-e-title" data-i18n-aria="hero.aria" aria-label="Una presencia digital que trabaja para ti, atrae miradas y genera confianza">
+              <span class="hero-title-line" data-i18n="hero.line1">Una presencia digital</span>
               <span class="hero-title-line hero-title-line--shift">
                 <span class="morph-wrap morph-wrap--hero" id="heroTitleMorph">
                   <span class="morph-track">
@@ -192,13 +192,13 @@
         <div class="nc-reveal-pin">
           <div class="nc-reveal-grid">
             <div class="nc-reveal-lines">
-              <p class="nc-reveal-line" data-i18n="rev.1">Un</p>
-              <p class="nc-reveal-line" data-i18n="rev.2">sistema</p>
-              <p class="nc-reveal-line" data-i18n="rev.3">digital</p>
-              <p class="nc-reveal-line" data-i18n="rev.4">que</p>
-              <p class="nc-reveal-line" data-i18n="rev.5">treballa</p>
-              <p class="nc-reveal-line" data-i18n="rev.6">per</p>
-              <p class="nc-reveal-line nc-reveal-line--accent" data-i18n="rev.7">tu.</p>
+              <p class="nc-reveal-line" data-i18n="rev.1">Diseñamos</p>
+              <p class="nc-reveal-line" data-i18n="rev.2">a</p>
+              <p class="nc-reveal-line" data-i18n="rev.3">medida</p>
+              <p class="nc-reveal-line" data-i18n="rev.4">y</p>
+              <p class="nc-reveal-line" data-i18n="rev.5">cuidamos</p>
+              <p class="nc-reveal-line" data-i18n="rev.6">cada</p>
+              <p class="nc-reveal-line nc-reveal-line--accent" data-i18n="rev.7">detalle.</p>
             </div>
 
             <div class="nc-stage" aria-hidden="true">

@@ -1,11 +1,10 @@
 /*
   Índice de Nodo en tres idiomas.
-  El catalán va primero: el estudio está en L'Hospitalet.
-  Orden del conmutador: CA · ES · EN.
-  El castellano conserva la copia que ya estaba publicada.
+  Idioma predeterminado: castellano.
+  Orden del conmutador: ES · CA · EN.
 */
 (function () {
-  var LANGS = ['ca', 'es', 'en'];
+  var LANGS = ['es', 'ca', 'en'];
 
   function wa(text) {
     return 'https://wa.me/34622494800?text=' + encodeURIComponent(text);
@@ -91,8 +90,8 @@
         'morph.conecta': 'Connecta',
         'morph.transforma': 'Transforma',
         'morph.crece': 'Creix',
-        'hero.aria': 'Un sistema digital que treballa per tu, atrau mirades i genera confiança',
-        'hero.line1': 'Un sistema digital',
+        'hero.aria': 'Una presència digital que treballa per tu, atrau mirades i genera confiança',
+        'hero.line1': 'Una presència digital',
         'hero.m1': 'que treballa per tu.',
         'hero.m2': 'que atrau mirades.',
         'hero.m3': 'que genera confiança.',
@@ -104,13 +103,13 @@
         'hero.socialRest': 'ja connectats amb qui els busca',
         'spline.aria': 'Canvia el model 3D',
         'spline.abstract': 'Abstracte',
-        'rev.1': 'Un',
-        'rev.2': 'sistema',
-        'rev.3': 'digital',
-        'rev.4': 'que',
-        'rev.5': 'treballa',
-        'rev.6': 'per',
-        'rev.7': 'tu.',
+        'rev.1': 'Dissenyem',
+        'rev.2': 'a',
+        'rev.3': 'mida',
+        'rev.4': 'i',
+        'rev.5': 'cuidem',
+        'rev.6': 'cada',
+        'rev.7': 'detall.',
         'tag.chiqui': 'Fleca · +30k a Google',
         'tag.hitachi': "Dental · L'Hospitalet",
         'tag.javi': 'Tattoo · Realisme',
@@ -283,8 +282,8 @@
         'morph.conecta': 'Conecta',
         'morph.transforma': 'Transforma',
         'morph.crece': 'Crece',
-        'hero.aria': 'Un sistema digital que trabaja para ti, atrae miradas y genera confianza',
-        'hero.line1': 'Un sistema digital',
+        'hero.aria': 'Una presencia digital que trabaja para ti, atrae miradas y genera confianza',
+        'hero.line1': 'Una presencia digital',
         'hero.m1': 'que trabaja para ti.',
         'hero.m2': 'que atrae miradas.',
         'hero.m3': 'que genera confianza.',
@@ -296,13 +295,13 @@
         'hero.socialRest': 'ya conectados con quien los busca',
         'spline.aria': 'Cambiar modelo 3D',
         'spline.abstract': 'Abstracto',
-        'rev.1': 'Un',
-        'rev.2': 'sistema',
-        'rev.3': 'digital',
-        'rev.4': 'que',
-        'rev.5': 'trabaja',
-        'rev.6': 'para',
-        'rev.7': 'ti.',
+        'rev.1': 'Diseñamos',
+        'rev.2': 'a',
+        'rev.3': 'medida',
+        'rev.4': 'y',
+        'rev.5': 'cuidamos',
+        'rev.6': 'cada',
+        'rev.7': 'detalle.',
         'tag.chiqui': 'Panadería · +30k en Google',
         'tag.hitachi': "Dental · L'Hospitalet",
         'tag.javi': 'Tattoo · Realismo',
@@ -475,8 +474,8 @@
         'morph.conecta': 'Connects',
         'morph.transforma': 'Transforms',
         'morph.crece': 'Grows',
-        'hero.aria': 'A digital system that works for you, draws the eye and builds trust',
-        'hero.line1': 'A digital system',
+        'hero.aria': 'A digital presence that works for you, draws the eye and builds trust',
+        'hero.line1': 'A digital presence',
         'hero.m1': 'that works for you.',
         'hero.m2': 'that draws the eye.',
         'hero.m3': 'that builds trust.',
@@ -488,13 +487,13 @@
         'hero.socialRest': 'already connected with who is looking',
         'spline.aria': 'Switch 3D model',
         'spline.abstract': 'Abstract',
-        'rev.1': 'A',
-        'rev.2': 'digital',
-        'rev.3': 'system',
-        'rev.4': 'that',
-        'rev.5': 'works',
-        'rev.6': 'for',
-        'rev.7': 'you.',
+        'rev.1': 'Tailored',
+        'rev.2': 'by',
+        'rev.3': 'design.',
+        'rev.4': 'Crafted',
+        'rev.5': 'with',
+        'rev.6': 'care in every',
+        'rev.7': 'detail.',
         'tag.chiqui': 'Bakery · +30k on Google',
         'tag.hitachi': "Dental · L'Hospitalet",
         'tag.javi': 'Tattoo · Realism',
@@ -592,7 +591,7 @@
 
   function langFromPage() {
     if (window.NODO_LANG && LANGS.indexOf(window.NODO_LANG) >= 0) return window.NODO_LANG;
-    return 'ca';
+    return 'es';
   }
 
   function setMeta(attr, key, value) {
@@ -601,7 +600,7 @@
   }
 
   function apply(lang) {
-    var pack = COPY[lang] || COPY.ca;
+    var pack = COPY[lang] || COPY.es;
     document.documentElement.lang = lang === 'en' ? 'en' : lang;
     document.documentElement.dataset.lang = lang;
 
