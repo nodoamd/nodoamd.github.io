@@ -6393,3 +6393,186 @@ body.theme-light #nodo-nav.on-dark .nav-burger span { background: #fff; }
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+.nc-founder {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  padding: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  color: #f8f6ff;
+  background:
+    radial-gradient(ellipse 52% 75% at 92% 18%, rgba(139, 125, 255, 0.26), transparent 70%),
+    linear-gradient(135deg, #24133f 0%, #38205c 58%, #25153f 100%);
+}
+.nc-founder-stage {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(4.5rem, 10vh, 6rem) 0 2.5rem;
+}
+.nc-founder-peek {
+  width: 3.2rem;
+  height: 3px;
+  margin: 0 auto clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-full);
+  background: rgba(233, 226, 255, 0.7);
+  flex: none;
+}
+.nc-founder-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  align-content: center;
+  gap: clamp(2rem, 7vw, 6rem);
+  max-width: 1080px;
+}
+.nc-founder-portrait {
+  width: min(100%, 13rem);
+  margin: 0 auto;
+  padding: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 24px 70px rgba(8, 4, 20, 0.3);
+}
+.nc-founder-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 10 / 11;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+.nc-founder-copy { max-width: 680px; }
+.nc-founder-kicker {
+  margin: 0 0 0.8rem;
+  color: #d7ccff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.nc-founder-heading {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.nc-founder-name {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.7vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+.nc-founder-role {
+  margin: 0.7rem 0 0;
+  color: #d7ccff;
+  font-size: clamp(0.76rem, 3.8vw, 0.92rem);
+  font-weight: 600;
+}
+.nc-founder-intro {
+  max-width: 48ch;
+  margin: 0 0 0.8rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  line-height: 1.75;
+}
+.nc-founder-focus {
+  max-width: 36ch;
+  margin: 0 0 0.8rem;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.nc-founder-newyork {
+  max-width: 48ch;
+  margin: 0 0 1.5rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.nc-founder-details {
+  padding: clamp(2rem, 4vw, 3rem) 0 clamp(4rem, 8vw, 7rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.nc-founder-details-inner { max-width: 860px; }
+.nc-founder-experience {
+  max-width: 680px;
+  padding: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  list-style: none;
+}
+.nc-founder-experience li {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.38fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.nc-founder-date {
+  color: #d7ccff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .nc-founder-stage { padding: 4.5rem 0 1.5rem; }
+  .nc-founder-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .nc-founder-portrait {
+    width: min(35vw, 8rem);
+    margin: 0 auto 0.25rem;
+  }
+  .nc-founder-copy { width: 100%; max-width: 600px; margin: 0 auto; }
+  .nc-founder-kicker { margin-bottom: 0.45rem; }
+  .nc-founder-name { font-size: clamp(2rem, 8vw, 3rem); }
+  .nc-founder-role {
+    font-size: clamp(0.72rem, 3.6vw, 0.82rem);
+    white-space: nowrap;
+  }
+  .nc-founder-focus {
+    margin: 0.8rem 0 0;
+    font-size: clamp(1.08rem, 4.8vw, 1.35rem);
+    line-height: 1.28;
+  }
+  .nc-founder-details { padding-top: 2rem; }
+}
+@media (max-width: 480px) {
+  .nc-founder-experience li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+@media (max-width: 720px) and (max-height: 600px) {
+  .nc-founder-stage { padding-top: 4rem; }
+  .nc-founder-portrait { width: min(27vw, 6.5rem); }
+  .nc-founder-grid { gap: 0.4rem; }
+  .nc-founder-focus { font-size: 1rem; line-height: 1.22; }
+}
+@media (min-width: 721px) {
+  .nc-founder-stage { padding-top: clamp(5rem, 10vh, 6.5rem); }
+  .nc-founder-details-inner { padding-left: 1rem; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .nc-founder-stage { min-height: auto; }
+}

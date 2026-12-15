@@ -1698,6 +1698,7 @@ function initNodoConecta(root) {
   initNcSearch(root);
   initNcNet(root);
   initNcFooter(root);
+  initNcFounder(root);
   initNcRoi(root);
 }
 
@@ -1914,8 +1915,9 @@ function initNcFooter(root) {
   const pin = foot.querySelector('.nc-foot-join-pin');
   const svg = foot.querySelector('.nc-foot-thread');
   const threadPaths = svg ? [...svg.querySelectorAll('path')] : [];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (join && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (join && !reduceMotion) {
     const narrow = () => window.innerWidth < 700;
     const spread = () => Math.min(window.innerWidth * (narrow() ? 0.34 : 0.32), 560);
     const row = foot.querySelector('.nc-foot-join-row');
@@ -2013,6 +2015,25 @@ function initNcFooter(root) {
     join?.classList.add('is-joined');
   }
 
+  const body = foot.querySelector('.nc-foot-body');
+  if (body && !reduceMotion && window.innerHeight >= 640 && body.scrollHeight <= window.innerHeight + 24) {
+    const clampParts = [...body.children].filter(el => el.offsetHeight > 0);
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: body,
+        start: 'top top',
+        end: () => `+=${Math.round(window.innerHeight * 0.95)}`,
+        pin: body,
+        pinSpacing: true,
+        scrub: 1.1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    })
+      .fromTo(clampParts, { y: 14, opacity: 0.96 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: 'none' }, 0)
+      .to({}, { duration: 0.35 });
+  }
+
   const ring = foot.querySelector('.nc-top-ring');
   if (ring) {
     gsap.set(ring, { strokeDasharray: 1, strokeDashoffset: 1 });
@@ -2050,6 +2071,24 @@ function initNcFooter(root) {
     tick();
     nodoClockTimer = setInterval(tick, 10000);
   }
+}
+
+function initNcFounder(root) {
+  const section = root.querySelector('.nc-founder');
+  if (!section) return;
+  const stage = section.querySelector('.nc-founder-stage');
+  const portrait = section.querySelector('.nc-founder-portrait');
+  const copy = section.querySelector('.nc-founder-copy');
+  const pieces = [portrait, copy].filter(Boolean);
+  gsap.fromTo(pieces, { opacity: 0, y: 18 }, {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    stagger: 0.1,
+    ease: 'power2.out',
+    clearProps: 'transform',
+    scrollTrigger: { trigger: stage, start: 'top 88%', once: true },
+  });
 }
 
 function initNcRoi(root) {
