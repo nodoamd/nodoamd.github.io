@@ -2423,6 +2423,8 @@ function setPageTheme() {
 
 function finishBoot() {
   document.body.classList.remove('is-loading');
+  const container = document.querySelector('[data-barba="container"]');
+  if (container) gsap.set(container, { pointerEvents: 'auto' });
   gsap.to('#nodo-nav', { opacity: 1, duration: 0.5, ease: 'power2.out' });
 }
 
@@ -2449,6 +2451,7 @@ const BARBA_HOOKS = {
     },
     afterEnter({ next }) {
       Transition.resetPanel();
+      gsap.set(next.container, { pointerEvents: 'auto' });
       Nav.setActive();
       SmoothScroll.resize();
       SmoothScroll.start();
